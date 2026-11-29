@@ -527,6 +527,7 @@ body.staff-view:not(.prep-view) .cal-day-block-cnt{display:none}
   box-shadow:0 0 0 3px rgba(201,169,110,.15);
 }
 .fg textarea{resize:none;min-height:70px;line-height:1.6}
+.fg input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;width:20px!important;height:20px!important;padding:0!important;margin:0;flex-shrink:0;border-radius:4px;accent-color:#C9A96E;touch-action:manipulation}
 .hint{font-size:12px;color:#A07840;font-weight:600;margin-top:4px}
 .sec-lbl{font-size:11px;font-weight:700;color:#8B7355;text-transform:uppercase;letter-spacing:.6px;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid #E5D9C7}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1208,7 +1209,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v174</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v177</span>
   </div>
 </div>
 <div class="tabs">
@@ -1986,6 +1987,32 @@ function prepMatchedOrders(ignoreTypeFilter){
   });
 }
 
+/* ── مسؤول التجهيز: عدّاد المحادثات «بانتظار التثبيت» لكل يوم (قراءة فقط، بدون واجهة الإنبوكس) ── */
+let PREP_CH=[], PREP_CH_AT=0, PREP_CH_BUSY=false;
+async function prepLoadChats(){
+  if(PREP_CH_BUSY || Date.now()-PREP_CH_AT<120000) return;
+  PREP_CH_BUSY=true;
+  try{
+    const r=await apiPost({action:'inboxPrepWait'});
+    PREP_CH=r.chats||[]; PREP_CH_AT=Date.now();
+    try{ renderPrepPanel(); }catch(e){}
+  }catch(e){ PREP_CH_AT=Date.now()-90000; }
+  PREP_CH_BUSY=false;
+}
+function prepIsoOf(key){ // dd/mm/yyyy -> yyyy-mm-dd
+  const m=String(key||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2) : '';
+}
+function prepWaitChats(keys){
+  const iso=new Set(keys.map(prepIsoOf)); if(!PREP_CH.length) return [];
+  try{ CH._ix=null; }catch(e){}
+  return PREP_CH.filter(c=>{ try{ return c.deliveryDate && iso.has(c.deliveryDate) && chKind(c)==='wait'; }catch(e){ return false; } });
+}
+function prepWaitText(list){
+  if(!list.length) return '';
+  const by={}; list.forEach(c=>{ const t=CH_TYPE_AR[c.type]||'غير محدد'; by[t]=(by[t]||0)+1; });
+  return list.length+' بانتظار التثبيت: '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+t).join('، ');
+}
+
 function renderPrepPanel(){
   const daysBox = document.getElementById('prep-days');
   if(!daysBox) return;
@@ -2007,10 +2034,12 @@ function renderPrepPanel(){
       <div class="prep-day-name">${tag}</div>
       <div class="prep-day-date">${pad(d.getDate())}/${pad(d.getMonth()+1)}</div>
       ${cnt?`<span class="prep-day-cnt">${cnt}</span>`:''}
+      ${(()=>{ const w=prepWaitChats([key]).length; return w?`<div style="font-size:9.5px;color:#8A6030;font-weight:700;margin-top:2px">(${w} بانتظار)</div>`:''; })()}
     </button>`;
   }
   daysBox.innerHTML = html;
   renderPrepStats();
+  prepLoadChats();
 }
 
 function renderPrepStats(){
@@ -2030,6 +2059,7 @@ function renderPrepStats(){
   totalBox.innerHTML = `<div class="prep-total-box">
     <div class="prep-total-n">${all.length}</div>
     <div class="prep-total-l">طلب للتجهيز — ${prepSelectedDays.size} ${prepSelectedDays.size===1?'يوم':'أيام'}</div>
+    ${(()=>{ const t=prepWaitText(prepWaitChats([...prepSelectedDays])); return t?`<div style="font-size:11.5px;opacity:.85;margin-top:6px;font-weight:600">(${t})</div>`:''; })()}
   </div>`;
 
   // التفصيل حسب النوع، مرتّباً بالأكثر
@@ -2287,7 +2317,7 @@ async function fetchWithRetry(doFetch, maxAttempts){
 // أكشنز لازم لها جلسة صحيحة — تُرفَق هوية المستخدم الحالي تلقائياً بأي طلب منها
 const AUTH_REQUIRED_ACTIONS = ['getOrders','getDrafts','addOrder','updateOrder','deleteOrder',
   'uploadPhoto','deletePhoto','getInventory','addInventoryPurchase','saveDraft','deleteDraft','clearAllDrafts',
-  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
+  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
 function withAuth(params){
   if(currentUser && AUTH_REQUIRED_ACTIONS.includes(params.action)){
     return Object.assign({}, params, {authUsername: currentUser.username, authToken: currentUser.token});
@@ -2444,7 +2474,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v174<br>
+       <strong>الإصدار:</strong> v177<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2468,7 +2498,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v174 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v177 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -7671,13 +7701,20 @@ function chIdx(){
 function chFindOrder(c){
   if(!c) return null;
   if(c.orderId){ const o=(allOrders||[]).find(x=>x['Order ID']===c.orderId && String(x['Status']||'').toLowerCase()!=='cancelled'); if(o) return o; }
-  if(c.price===''||c.price==null||isNaN(c.price)) return null;
-  const mv=Number(c.price)+DELIVERY_FEE;
+  const _np=!(c.price===''||c.price==null||isNaN(c.price));
+  const mv=_np?Number(c.price)+DELIVERY_FEE:NaN;
   const ix=chIdx(), seen={};
   const phs=[c.phone].concat(c.phones||[]).map(x=>x?normalizePhone(x):'').filter(x=>x&&!seen[x]&&(seen[x]=1));
   for(const ph of phs){
-    const m=(ix[ph]||[]).filter(o=>Math.abs(orderValue(o)-mv)<0.01);
+    const m=_np?(ix[ph]||[]).filter(o=>Math.abs(orderValue(o)-mv)<0.01 || Math.abs(orderValue(o)-Number(c.price))<0.01):[];
     if(m.length) return m[m.length-1];
+  }
+  // نفس الرقم + نفس يوم التسليم = نفس الطلب حتى لو اختلف السعر (تعليقة/إضافات)
+  if(/^\d{4}-\d{2}-\d{2}$/.test(c.deliveryDate||'')){
+    for(const ph of phs){
+      const m=(ix[ph]||[]).filter(o=>{ try{ return toInputDate(o['Delivery Date'])===c.deliveryDate; }catch(e){ return false; } });
+      if(m.length) return m[m.length-1];
+    }
   }
   return null;
 }
