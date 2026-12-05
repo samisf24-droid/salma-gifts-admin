@@ -1210,7 +1210,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v179</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v180</span>
   </div>
 </div>
 <div class="tabs">
@@ -2330,7 +2330,7 @@ async function fetchWithRetry(doFetch, maxAttempts){
 // أكشنز لازم لها جلسة صحيحة — تُرفَق هوية المستخدم الحالي تلقائياً بأي طلب منها
 const AUTH_REQUIRED_ACTIONS = ['getOrders','getDrafts','addOrder','updateOrder','deleteOrder',
   'uploadPhoto','deletePhoto','getInventory','addInventoryPurchase','saveDraft','deleteDraft','clearAllDrafts',
-  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxTodayCount','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
+  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxTodayCount','inboxMsgRange','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
 function withAuth(params){
   if(currentUser && AUTH_REQUIRED_ACTIONS.includes(params.action)){
     return Object.assign({}, params, {authUsername: currentUser.username, authToken: currentUser.token});
@@ -2487,7 +2487,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v179<br>
+       <strong>الإصدار:</strong> v180<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2511,7 +2511,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v179 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v180 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -6485,7 +6485,28 @@ function renderDashProductTrend(){
   });
 }
 
+// عدد الزبائن اللي راسلونا (إعلانات + أورجانيك) بالفترة المختارة — من السجلّ اليومي بالسيرفر
+let DASH_MSG={key:'',n:null,days:0,since:'',busy:false,err:false};
+function dashYmd(d){ return d? d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2) : ''; }
+function dashMsgSub(){
+  if(DASH_MSG.err) return 'تعذّر التحميل';
+  if(DASH_MSG.n==null) return 'جاري الحساب…';
+  const s=DASH_MSG.since;
+  if(!DASH_MSG.days) return 'ما في تسجيل بهالفترة'+(s?(' — العدّاد بدأ '+s.slice(6)+'/'+s.slice(4,6)):'');
+  const f=dashYmd(dashDateFrom);
+  const part = s && f && f<s;
+  return part ? ('زبائن راسلونا — محسوب من '+s.slice(6)+'/'+s.slice(4,6)+' فقط') : 'زبائن راسلونا — إعلانات + أورجانيك';
+}
+async function dashMsgLoad(){
+  const from=dashYmd(dashDateFrom), to=dashYmd(dashDateTo), key=from+'|'+to;
+  if(DASH_MSG.busy || DASH_MSG.key===key) return;
+  DASH_MSG.busy=true; DASH_MSG.key=key; DASH_MSG.n=null;
+  try{ const r=await apiPost({action:'inboxMsgRange',from:from,to:to}); if(r && typeof r.n==='number'){ DASH_MSG.n=r.n; DASH_MSG.days=r.days||0; DASH_MSG.since=r.since||''; DASH_MSG.err=false; } else { DASH_MSG.err=true; DASH_MSG.key=''; } }
+  catch(e){ DASH_MSG.err=true; DASH_MSG.key=''; }
+  DASH_MSG.busy=false; try{ renderDashKPIs(); }catch(e){}
+}
 function renderDashKPIs(){
+  dashMsgLoad();
   const t=dashFiltered;
   const total=t.length;
   const bill=billable(t);                       // المحتسب مالياً (بدون الملغي) — ضمن الفترة المحددة
@@ -6508,7 +6529,7 @@ function renderDashKPIs(){
     {ico:'💰',val:rev+' د.أ',lbl:'إجمالي الإيرادات',sub:'شامل التوصيل — بدون الملغي — الفترة المحددة',cls:'green'},
     {ico:'🛍️',val:prodRev+' د.أ',lbl:'إيرادات المنتجات',sub:'بدون التوصيل — الفترة المحددة',cls:'gold'},
     {ico:'🚚',val:delivRev+' د.أ',lbl:'رسوم التوصيل',sub:delivCount+' أوردر خارج عمّان',cls:'blue'},
-    {ico:'⚡',val:active,lbl:'قيد التنفيذ الآن',sub:'كل الأوردرات — بغض النظر عن الفترة',cls:'orange'},
+    {ico:'💬',val:(DASH_MSG.n==null?'…':DASH_MSG.n),lbl:'رسائل وصلتنا',sub:dashMsgSub(),cls:'orange'},
     {ico:'✅',val:done,lbl:'تم التسليم',sub:doneRate+'% من المحتسب — الفترة المحددة',cls:'green'},
   ];
   document.getElementById('dash-kpi').innerHTML=kpis.map(k=>`<div class="kpi ${k.cls}"><div class="kpi-ico">${k.ico}</div><div class="kpi-val">${k.val}</div><div class="kpi-lbl">${k.lbl}</div>${k.sub?`<div class="kpi-sub">${k.sub}</div>`:''}</div>`).join('');
