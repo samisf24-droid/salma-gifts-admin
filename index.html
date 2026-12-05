@@ -1210,7 +1210,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v178</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v179</span>
   </div>
 </div>
 <div class="tabs">
@@ -1231,7 +1231,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
 
   <div class="stats" id="stats-grid">
     <div class="stat stat-all"><div class="stat-n" id="st-all">—</div><div class="stat-l" id="st-all-label">أقرب يوم تسليم</div></div>
-    <div class="stat stat-active"><div class="stat-n" id="st-active">—</div><div class="stat-l">🛠️ بانتظار التجهيز</div></div>
+    <div class="stat stat-active"><div class="stat-n" id="st-active">—</div><div class="stat-l">🛠️ بانتظار التجهيز (هالأسبوع)</div></div>
     <div class="stat stat-week"><div class="stat-n" id="st-week">—</div><div class="stat-l">🚚 مع التوصيل</div></div>
     <div class="stat stat-comm-owed" onclick="showCommissionOwedBreakdown()" style="cursor:pointer;border-color:#C9A96E;background:#FAF5EC" title="اضغطي لعرض تفاصيل كل موظف"><div class="stat-n" id="st-comm-owed" style="color:#8B6D2F">—</div><div class="stat-l">💰 عمولات مستحقة</div></div>
     <div class="stat" id="stat-commission" style="display:none;background:#FAF5EC;border-color:#E8D5B0"><div class="stat-n" id="st-commission" style="color:#8B6D2F">—</div><div class="stat-l">💰 عمولتي</div></div>
@@ -2487,7 +2487,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v178<br>
+       <strong>الإصدار:</strong> v179<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2511,7 +2511,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v178 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v179 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -2862,7 +2862,11 @@ function updateStats(){
     document.getElementById('st-all').textContent = '0';
   }
   // ٢) بانتظار التجهيز — طلبات "طلب جديد" فقط (نفس منطق توحيد الحالة المستخدم بكل مكان تاني بالنظام)
-  const toPrep = allOrders.filter(o=>normStatus(o)==='New').length;
+  // الأسبوع الحالي فقط: من السبت إلى الجمعة (موعد التسليم ضمن هالأسبوع)
+  const _t0=new Date(); _t0.setHours(0,0,0,0);
+  const _ws=new Date(_t0); _ws.setDate(_t0.getDate()-((_t0.getDay()+1)%7));
+  const _we=new Date(_ws); _we.setDate(_ws.getDate()+7);
+  const toPrep = allOrders.filter(o=>{ if(normStatus(o)!=='New') return false; const dd=parseDate(o['Delivery Date']); return dd && dd>=_ws && dd<_we; }).length;
   document.getElementById('st-active').textContent = toPrep;
 
   // ٣) مع التوصيل — خرجت من عندنا وبانتظار تأكيد وصولها
