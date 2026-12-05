@@ -988,6 +988,7 @@ select.ch-dbox{appearance:none;-webkit-appearance:none;font-size:12px;font-weigh
 .shb-mk{position:absolute;top:-3px;width:3px;height:18px;border-radius:2px;background:#C0392B;box-shadow:0 0 0 2px #FFFDF8;transform:translateX(50%)}
 .shb-lb{display:flex;gap:3px;margin-top:4px;direction:rtl}
 .shb-lb div{min-width:0;text-align:center;font-size:10.5px;font-weight:700;color:#9A8870;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shb-cnt{font-size:12px;font-weight:800;color:#2D6A2D;background:#E8F4E8;border-radius:99px;padding:2px 10px;white-space:nowrap}
 .shb-arr{font-size:10px;color:#B8A898;margin-inline-start:4px}
 .shw{margin-top:10px;overflow-x:auto}.shw table{width:100%;border-collapse:collapse;font-size:11.5px;text-align:center}
 .shw th,.shw td{border:1px solid #F0E6D6;padding:5px 4px;white-space:nowrap}.shw th{background:#FBF5EA;color:#8B7355;font-weight:800}
@@ -1209,7 +1210,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v177</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v178</span>
   </div>
 </div>
 <div class="tabs">
@@ -2002,15 +2003,25 @@ async function prepLoadChats(){
 function prepIsoOf(key){ // dd/mm/yyyy -> yyyy-mm-dd
   const m=String(key||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2) : '';
 }
+// الأسبوع الحالي: من السبت إلى الجمعة (بتوقيت عمّان). «اللي ضايلنا» = من اليوم لنهاية الأسبوع
+function prepWeekRange(){
+  const t=new Date(); t.setHours(0,0,0,0);
+  const back=(t.getDay()+1)%7;            // السبت=0 يوم رجوع، الأحد=1 ... الجمعة=6
+  const s=new Date(t); s.setDate(t.getDate()-back);
+  const e=new Date(s); e.setDate(s.getDate()+6);
+  const f=d=>d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  return {from:f(t), to:f(e)};
+}
 function prepWaitChats(keys){
-  const iso=new Set(keys.map(prepIsoOf)); if(!PREP_CH.length) return [];
+  const wk=prepWeekRange();
+  const iso=new Set(keys.map(prepIsoOf).filter(x=>x && x>=wk.from && x<=wk.to)); if(!PREP_CH.length || !iso.size) return [];
   try{ CH._ix=null; }catch(e){}
   return PREP_CH.filter(c=>{ try{ return c.deliveryDate && iso.has(c.deliveryDate) && chKind(c)==='wait'; }catch(e){ return false; } });
 }
 function prepWaitText(list){
   if(!list.length) return '';
   const by={}; list.forEach(c=>{ const t=CH_TYPE_AR[c.type]||'غير محدد'; by[t]=(by[t]||0)+1; });
-  return list.length+' بانتظار التثبيت: '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+t).join('، ');
+  return list.length+' بانتظار التثبيت هالأسبوع: '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+t).join('، ');
 }
 
 function renderPrepPanel(){
@@ -2049,7 +2060,9 @@ function renderPrepStats(){
   if(!totalBox) return;
 
   if(!prepSelectedDays.size){
-    totalBox.innerHTML = '<div style="background:#FFF8EE;border:1.5px dashed #E5D9C7;border-radius:12px;padding:20px;text-align:center;font-size:14px;color:#8A6030">اختر يوماً أو أكثر من الأعلى لعرض الإحصائيات</div>';
+    const _wk=prepWeekRange(), _wl=[]; for(let i=0;i<7;i++){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+i); const k=fmtFull(d); if(prepIsoOf(k)<=_wk.to) _wl.push(k); }
+    const _wt=prepWaitText(prepWaitChats(_wl));
+    totalBox.innerHTML = '<div style="background:#FFF8EE;border:1.5px dashed #E5D9C7;border-radius:12px;padding:20px;text-align:center;font-size:14px;color:#8A6030">اختر يوماً أو أكثر من الأعلى لعرض الإحصائيات'+(_wt?'<div style="font-size:11.5px;margin-top:8px;font-weight:700">('+_wt+')</div>':'')+'</div>';
     brkBox.innerHTML=''; filtBox.innerHTML='';
     return;
   }
@@ -2317,7 +2330,7 @@ async function fetchWithRetry(doFetch, maxAttempts){
 // أكشنز لازم لها جلسة صحيحة — تُرفَق هوية المستخدم الحالي تلقائياً بأي طلب منها
 const AUTH_REQUIRED_ACTIONS = ['getOrders','getDrafts','addOrder','updateOrder','deleteOrder',
   'uploadPhoto','deletePhoto','getInventory','addInventoryPurchase','saveDraft','deleteDraft','clearAllDrafts',
-  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
+  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxTodayCount','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
 function withAuth(params){
   if(currentUser && AUTH_REQUIRED_ACTIONS.includes(params.action)){
     return Object.assign({}, params, {authUsername: currentUser.username, authToken: currentUser.token});
@@ -2474,7 +2487,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v177<br>
+       <strong>الإصدار:</strong> v178<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2498,7 +2511,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v177 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v178 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -7291,6 +7304,14 @@ function shWeekHtml(wd){
   if(currentUser && currentUser.role==='owner') h+='<button class="shw-ed" onclick="shEdit()">✏️ تعديل الجدول</button>';
   return h+'</div>';
 }
+let SH_TODAY={n:null,at:0,busy:false};
+async function shTodayLoad(force){
+  if(!currentUser || SH_TODAY.busy || document.visibilityState!=='visible' || (!force && Date.now()-SH_TODAY.at<110000)) return;
+  SH_TODAY.busy=true;
+  try{ const r=await apiPost({action:'inboxTodayCount'}); if(r && typeof r.n==='number') SH_TODAY.n=r.n; SH_TODAY.at=Date.now(); }
+  catch(e){ SH_TODAY.at=Date.now()-60000; }
+  SH_TODAY.busy=false; try{ shRender(); }catch(e){}
+}
 function shToggle(){ SHIFT_WK=!SHIFT_WK; shRender(); }
 let SHIFT_WK=false;
 function shRender(){
@@ -7299,9 +7320,11 @@ function shRender(){
   const now=Date.now(), st=shToday(now), S=st.rows, cur=st.cur;
   if(!S.length){ hosts.forEach(h=>{ h.innerHTML=''; h.dataset.h=''; }); return; }
   const T0=S[0].s, T1=Math.max.apply(null,S.map(x=>x.e)), span=T1-T0;
+  shTodayLoad();
+  const cntChip=(SH_TODAY.n==null)?'':'<span class="shb-cnt" title="عدد الزبائن اللي راسلونا من 12 الليل (رددنا أو لا)">💬 '+SH_TODAY.n+' وصلتنا اليوم</span>';
   let top;
-  if(cur){ top='<span class="shb-l">👤 الأدمن الحالي</span><b class="shb-n">'+chEsc(cur.n)+'</b><span class="shb-rem">باقي '+shDur(cur.e-st.mm)+'</span>'; }
-  else { const nx=S.find(x=>x.s>st.mm)||S[0], toNext=(nx.s-st.mm+1440)%1440; top='<span class="shb-l">⏸ خارج جدول الاستلام</span><b class="shb-n">الجاية: '+chEsc(nx.n)+' '+shHr(nx.s)+'</b><span class="shb-rem">بعد '+shDur(toNext)+'</span>'; }
+  if(cur){ top='<span class="shb-l">👤 الأدمن الحالي</span><b class="shb-n">'+chEsc(cur.n)+'</b>'+cntChip+'<span class="shb-rem">باقي '+shDur(cur.e-st.mm)+'</span>'; }
+  else { const nx=S.find(x=>x.s>st.mm)||S[0], toNext=(nx.s-st.mm+1440)%1440; top='<span class="shb-l">⏸ خارج جدول الاستلام</span><b class="shb-n">الجاية: '+chEsc(nx.n)+' '+shHr(nx.s)+'</b>'+cntChip+'<span class="shb-rem">بعد '+shDur(toNext)+'</span>'; }
   let segs='', lbs='', prevE=T0;
   S.forEach((x,k)=>{
     if(x.s>prevE){ segs+='<div style="flex:'+(x.s-prevE)+'"></div>'; lbs+='<div style="flex:'+(x.s-prevE)+'"></div>'; }
