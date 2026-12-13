@@ -1167,6 +1167,19 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
 .ch-dstrip .ch-dbox{padding-top:4px;padding-bottom:4px}
 
 #ch-d-chip .ch-chip:first-child{font-size:12.5px;font-weight:900;padding:3px 10px}
+
+/* ── نسخة الويب (شاشات عريضة فقط) — الموبايل ما يتأثر ── */
+.rail{display:contents}
+@media(min-width:1100px){
+  .main{max-width:1480px;padding:18px 28px 50px}
+  #view-cal.on{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:22px;align-items:start}
+  #view-cal.on>*{grid-column:1}
+  #view-cal.on>.rail{display:flex;flex-direction:column;gap:12px;grid-column:2;grid-row:1 / span 60;position:sticky;top:148px;max-height:calc(100vh - 168px);overflow-y:auto;scrollbar-width:thin}
+  #view-cal .rail .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-bottom:0;gap:10px}
+  #view-cal .rail .shb{margin:0}
+  #view-cal .rail .stat{padding:12px 14px}
+  .cal-table{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -1210,7 +1223,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v180</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v182</span>
   </div>
 </div>
 <div class="tabs">
@@ -1227,6 +1240,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
 
 <!-- ══ CALENDAR TAB ══ -->
 <div class="view on" id="view-cal">
+  <div class="rail">
   <div class="shb-host"></div>
 
   <div class="stats" id="stats-grid">
@@ -1236,9 +1250,9 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
     <div class="stat stat-comm-owed" onclick="showCommissionOwedBreakdown()" style="cursor:pointer;border-color:#C9A96E;background:#FAF5EC" title="اضغطي لعرض تفاصيل كل موظف"><div class="stat-n" id="st-comm-owed" style="color:#8B6D2F">—</div><div class="stat-l">💰 عمولات مستحقة</div></div>
     <div class="stat" id="stat-commission" style="display:none;background:#FAF5EC;border-color:#E8D5B0"><div class="stat-n" id="st-commission" style="color:#8B6D2F">—</div><div class="stat-l">💰 عمولتي</div></div>
   </div>
+  </div><!-- /rail -->
 
-
-  <!-- ══ لوحة مسؤول التجهيز — قراءة فقط: كم يلزمنا وكيف نوزّع المهام ══ -->
+<!-- ══ لوحة مسؤول التجهيز — قراءة فقط: كم يلزمنا وكيف نوزّع المهام ══ -->
   <div id="prep-panel" style="display:none;margin-bottom:16px">
     <div style="background:#FFFFFF;border:1.5px solid #E8D5B0;border-radius:14px;padding:14px 16px">
       <div style="font-size:13px;font-weight:800;color:#8A6030;margin-bottom:10px">📅 اختر الأيام المطلوب تجهيزها</div>
@@ -2330,7 +2344,7 @@ async function fetchWithRetry(doFetch, maxAttempts){
 // أكشنز لازم لها جلسة صحيحة — تُرفَق هوية المستخدم الحالي تلقائياً بأي طلب منها
 const AUTH_REQUIRED_ACTIONS = ['getOrders','getDrafts','addOrder','updateOrder','deleteOrder',
   'uploadPhoto','deletePhoto','getInventory','addInventoryPurchase','saveDraft','deleteDraft','clearAllDrafts',
-  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxTodayCount','inboxMsgRange','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
+  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxTodayCount','inboxMsgRange','printedList','printedMark','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
 function withAuth(params){
   if(currentUser && AUTH_REQUIRED_ACTIONS.includes(params.action)){
     return Object.assign({}, params, {authUsername: currentUser.username, authToken: currentUser.token});
@@ -2487,7 +2501,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v180<br>
+       <strong>الإصدار:</strong> v182<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2511,7 +2525,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v180 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v182 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -4904,7 +4918,7 @@ function switchTab(t){
   if(viewEl) viewEl.classList.add('on');
   else document.getElementById('view-cal').classList.add('on');
   if(t==='drafts') renderDraftsList();
-  if(t==='print') buildPrintDayOptions();
+  if(t==='print'){ buildPrintDayOptions(); sgPrintedPull(); }
   if(t==='add'){ chAbortForAdd(); buildDelDateOptions(); }
   if(t==='chats') chOnTabOpen();
   if(t==='employees') loadEmployees();
@@ -5575,19 +5589,51 @@ async function sgRetryImgs(){
 const SG_PRINTED_KEY='sg_card_printed';
 function sgPrintedMap(){ try{ return JSON.parse(localStorage.getItem(SG_PRINTED_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function sgSavePrinted(m){ try{ localStorage.setItem(SG_PRINTED_KEY,JSON.stringify(m)); }catch(e){} }
+// ── مزامنة سجل المطبوع مع السيرفر (مشترك بين كل الأجهزة والمتصفحات) ──
+const SG_PRQ_KEY='sg_printed_q';
+function sgPrQ(){ try{ return JSON.parse(localStorage.getItem(SG_PRQ_KEY)||'[]')||[]; }catch(e){ return []; } }
+function sgPrQSave(q){ try{ localStorage.setItem(SG_PRQ_KEY,JSON.stringify(q.slice(-50))); }catch(e){} }
+async function sgPushPrinted(ids,mode){
+  if(!ids||!ids.length) return;
+  const q=sgPrQ(); q.push({ids:ids,mode:mode||'add'}); sgPrQSave(q);
+  sgPrFlush();
+}
+let SG_PR_BUSY=false;
+async function sgPrFlush(){
+  if(SG_PR_BUSY) return; SG_PR_BUSY=true;
+  try{
+    let q=sgPrQ();
+    while(q.length){
+      const it=q[0];
+      await apiPost({action:'printedMark',ids:JSON.stringify(it.ids),mode:it.mode});
+      q=sgPrQ(); q.shift(); sgPrQSave(q);
+    }
+  }catch(e){ /* يبقى بالطابور ويُعاد لاحقاً */ }
+  SG_PR_BUSY=false;
+}
+async function sgPrintedPull(){
+  try{
+    try{ if(!localStorage.getItem('sg_pr_mig')){ const ids=Object.keys(sgPrintedMap()); if(ids.length) await apiPost({action:'printedMark',ids:JSON.stringify(ids),mode:'add'}); localStorage.setItem('sg_pr_mig','1'); } }catch(e){ return; }   // مرة وحدة: نرفع سجل هالجهاز القديم للسيرفر
+    await sgPrFlush();
+    if(sgPrQ().length) return;                     // لسا في تعديلات ما وصلت للسيرفر: ما نستبدل المحلي
+    const r=await apiPost({action:'printedList'});
+    if(r && r.map){ sgSavePrinted(r.map); sgRefreshFromInfo(); }
+  }catch(e){ /* بدون إنترنت: نكمل بالمحلي */ }
+}
 function sgOrderNo(o){ const m=String(o['Order ID']||'').match(/(\d+)/); return m?parseInt(m[1],10):NaN; }
 function sgMarkPrinted(){
   const ids=window._sgLastPrintIds; if(!ids||!ids.length) return;
   const m=sgPrintedMap(), t=Date.now(); window._sgLastMarked=[];
   ids.forEach(id=>{ m[id]=t; window._sgLastMarked.push(id); });
-  sgSavePrinted(m); sgRefreshFromInfo();
+  sgSavePrinted(m); sgRefreshFromInfo(); sgPushPrinted(window._sgLastMarked.slice(),'add');
 }
 function sgDoPrint(mark){
   if(mark) sgMarkPrinted();
   window.print();
 }
 function sgUnmarkPrinted(){
-  const m=sgPrintedMap(); (window._sgLastMarked||[]).forEach(id=>{ delete m[id]; });
+  const m=sgPrintedMap(); const _rm=(window._sgLastMarked||[]).slice(); _rm.forEach(id=>{ delete m[id]; });
+  sgPushPrinted(_rm,'remove');
   sgSavePrinted(m); window._sgLastMarked=[]; sgRefreshFromInfo(); toast('↩︎ أُلغي تسجيلها كمطبوعة');
   const u=document.getElementById('sg-undo'); if(u) u.style.display='none';
 }
@@ -5653,10 +5699,11 @@ function sgApplyRange(){
 }
 function sgMarkAllShownPrinted(){
   const m=sgPrintedMap(), t=Date.now();
-  sgMatchedForInfo().forEach(o=>{ if(!m[o['Order ID']]) m[o['Order ID']]=t; });
+  const _add=[]; sgMatchedForInfo().forEach(o=>{ if(!m[o['Order ID']]){ m[o['Order ID']]=t; _add.push(o['Order ID']); } });
+  sgPushPrinted(_add,'add');
   sgSavePrinted(m); sgRefreshFromInfo(); toast('✅ سُجّلت كمطبوعة');
 }
-function sgClearPrinted(){ sgSavePrinted({}); sgRefreshFromInfo(); toast('🧹 صُفّر سجل الطباعة'); }
+function sgClearPrinted(){ sgPushPrinted(Object.keys(sgPrintedMap()),'remove'); sgSavePrinted({}); sgRefreshFromInfo(); toast('🧹 صُفّر سجل الطباعة'); }
 (function(){ const _init=()=>{
   const det=document.getElementById('print-from-det'); if(det) det.addEventListener('toggle',()=>{ if(det.open) sgRefreshFromInfo(); });
   const vp=document.getElementById('view-print'); if(vp) vp.addEventListener('change',()=>{ const d=document.getElementById('print-from-det'); if(d&&d.open) sgRefreshFromInfo(); });
