@@ -132,10 +132,10 @@ body{font-family:'Tajawal',sans-serif;background:#F5F0E8;color:#1A1410;direction
 
 /* ── CALENDAR ── */
 .cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.cal-nav-btn{background:#FFFFFF;border:1.5px solid #E5D9C7;border-radius:8px;padding:8px 16px;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:700;color:#4A3728;cursor:pointer;white-space:nowrap;transition:border-color 150ms ease;flex-shrink:0;box-shadow:0 1px 3px rgba(60,30,10,.06)}
+.cal-nav-btn{background:#FFFFFF;border:1.5px solid #E5D9C7;border-radius:8px;padding:8px 12px;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:700;color:#4A3728;cursor:pointer;white-space:nowrap;transition:border-color 150ms ease;flex-shrink:0;box-shadow:0 1px 3px rgba(60,30,10,.06)}
 .cal-nav-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .cal-nav-btn.today-btn{background:#FAF5EC;color:#1A1410;border-color:#C9A96E;font-weight:800}
-.cal-week-lbl{font-size:14px;font-weight:800;color:#1A1410;flex:1;text-align:center}
+.cal-week-lbl{white-space:nowrap;font-size:12.5px;min-width:0;font-weight:800;color:#1A1410;flex:1;text-align:center}
 
 /* SEARCH BAR */
 .search-wrap{position:relative;margin-bottom:12px}
@@ -282,6 +282,13 @@ body.staff-view:not(.prep-view) .cal-day-block-cnt{display:none}
 .mc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .mc-thumb .mc-more{position:absolute;inset:0;background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .mc.has-thumbs{min-height:62px}
+.mc-names{white-space:normal;line-height:1.35;font-size:13.5px}
+.mc-by-in{font-size:10.5px;color:#B8A898;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.mc-who{font-size:12px;color:#5A4636;margin:1px 0 3px;display:flex;gap:10px;flex-wrap:wrap;line-height:1.35}
+.mc-who span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mc-who .mc-mdl{color:#7A6450}
+.mc-who b{font-weight:800;color:#1A1410}
+.mc-model{font-size:11.5px;color:#7A6450;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-by{display:block;font-size:9.5px;color:#B8A898;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-st{font-size:10px;font-weight:700;border-radius:99px;padding:1px 6px}
 .mc-st.s-New{background:#EAF3DE;color:#3B6D11}
@@ -507,6 +514,12 @@ body.staff-view:not(.prep-view) .cal-day-block-cnt{display:none}
 
 /* ── FORM ── */
 .form-card{background:#FFFFFF;border-radius:14px;border:1px solid #E5D9C7;padding:20px;margin-bottom:14px;box-shadow:0 4px 12px rgba(60,30,10,.08)}
+.emp-addbtn{background:#1A1410;color:#E7C98C;border:none;border-radius:999px;padding:9px 15px;font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.emp-sheet-bg{position:fixed;inset:0;background:rgba(26,20,16,.55);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
+.emp-sheet{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.25);direction:rtl}
+.emp-sheet .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.emp-sheet .sh b{font-size:16px;font-weight:900}
+.emp-x{border:1px solid #E8D5B0;background:#fff;border-radius:8px;width:32px;height:32px;font-size:15px;cursor:pointer}
 .form-ttl{font-size:17px;font-weight:800;color:#1A1410;margin-bottom:18px}
 .fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .fg label{font-size:13px;font-weight:600;color:#4A3728}
@@ -1226,7 +1239,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v192</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v193</span>
   </div>
 </div>
 <div class="tabs">
@@ -1681,9 +1694,27 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
 <div class="view" id="view-log">
   <div class="form-card">
     <div class="form-ttl" style="display:flex;align-items:center;justify-content:space-between;gap:8px">📜 سجل الحركات <button onclick="auLoad(true)" style="background:#C9A96E;border:none;border-radius:8px;padding:6px 12px;font-family:inherit;font-weight:800;cursor:pointer">↻ تحديث</button></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="au-q" oninput="AUV.q=this.value;auDeb()" placeholder="بحث: رقم أوردر، اسم، موظف..." style="flex:1;min-width:150px;padding:9px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:14px"><select id="au-user" onchange="AUV.user=this.value;auLoad(true)" style="padding:9px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:14px;background:#fff"><option value="">كل الموظفين</option></select><select id="au-act" onchange="AUV.act=this.value;auLoad(true)" style="padding:9px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:14px;background:#fff"><option value="">كل الإجراءات</option><option>إضافة أوردر</option><option>تعديل أوردر</option><option>إلغاء أوردر</option><option>حذف أوردر</option><option>تجميد أوردر (نقل للمسودات)</option><option>استرجاع أوردر</option><option>تعديل جماعي</option><option>طباعة طلبات</option><option>طباعة تعليقات</option><option>دفعة لموظف</option><option>إضافة موظف</option><option>تعديل موظف</option><option>إيقاف موظف</option><option>تفعيل موظف</option><option>حذف موظف</option><option>مشتريات مخزون</option><option>صور أوردر</option><option>جدول الاستلام</option><option>حذف كل المسودات</option><option>حفظ مسودة</option><option>حذف مسودة</option><option>خصم عمولة</option><option>استعادة عمولة</option><option>خصم من موظف</option></select></div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:#8B7355">من <input type="date" id="au-d1" onchange="auLoad(true)" style="padding:7px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit"> إلى <input type="date" id="au-d2" onchange="auLoad(true)" style="padding:7px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit"></div>
-    <div style="font-size:12px;color:#8B7355;margin:-4px 0 8px">الافتراضي: آخر 30 يوم — امسحي تاريخ «من» لعرض كل السجل القديم. (السجل نفسه ما بينحذف منه شي.)</div>
+    <style>
+      #au-f .r{display:flex;gap:8px;align-items:center}
+      #au-f .in{padding:10px 12px;border:1.5px solid #D9C9A8;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;min-width:0;color:#1A1410;box-sizing:border-box}
+      #au-f .ch{flex:none;padding:7px 13px;border:1.5px solid #E0D2B4;border-radius:999px;background:#fff;font-family:inherit;font-size:13px;font-weight:700;color:#6B5240;cursor:pointer;white-space:nowrap}
+      #au-f .ch.on{background:#1A1410;border-color:#1A1410;color:#E7C98C}
+      #au-f .chs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-top:8px;scrollbar-width:none}
+      #au-f .chs::-webkit-scrollbar{display:none}
+      #au-f .sm{font-size:12.5px;color:#8B7355;margin-top:6px}
+      #au-f .lb{font-size:11.5px;color:#8B7355;font-weight:700;margin-bottom:3px}
+      #au-f .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      #au-f .g2>div{min-width:0} #au-f .g2 .in{width:100%}
+      #au-f .panel{margin-top:8px;padding:10px;border:1.5px dashed #E0D2B4;border-radius:12px;background:#FFFDF9}
+      #au-f [hidden]{display:none!important}
+    </style>
+    <div id="au-f" style="margin-bottom:10px">
+      <div class="r"><input id="au-q" class="in" style="flex:1" oninput="AUV.q=this.value;auDeb()" placeholder="🔎 رقم أوردر، اسم، موظف..."><div style="width:132px;flex:none"><select id="au-user" class="in" onchange="AUV.user=this.value;aufSync();auLoad(true)" style="width:100%"><option value="">كل الموظفين</option></select></div></div>
+      <div class="chs"><button class="ch" data-r="1" onclick="aufRange(1)">اليوم</button><button class="ch" data-r="7" onclick="aufRange(7)">7 أيام</button><button class="ch" data-r="30" onclick="aufRange(30)">30 يوم</button><button class="ch" data-r="0" onclick="aufRange(0)">كل السجل</button><button class="ch" data-r="custom" id="auf-tg" onclick="aufTg()">📅 فترة محددة</button></div>
+      <div class="panel" id="auf-panel" hidden><div class="g2"><div><div class="lb">من</div><input type="date" id="au-d1" class="in" onchange="aufSync();auLoad(true)"></div><div><div class="lb">إلى</div><input type="date" id="au-d2" class="in" onchange="aufSync();auLoad(true)"></div></div></div>
+      <div class="chs" style="margin-top:2px"><button class="ch on" data-g="1" onclick="aufGrp(this,'')">كل الحركات</button><button class="ch" data-g="1" onclick="aufGrp(this,'إضافة أوردر|تعديل أوردر|إلغاء أوردر|حذف أوردر|تجميد أوردر (نقل للمسودات)|استرجاع أوردر|تعديل جماعي')">📦 أوردرات</button><button class="ch" data-g="1" onclick="aufGrp(this,'طباعة طلبات|طباعة تعليقات')">🖨️ طباعة</button><button class="ch" data-g="1" onclick="aufGrp(this,'دفعة لموظف|خصم عمولة|استعادة عمولة|خصم من موظف|مشتريات مخزون')">💵 مالية</button><button class="ch" data-g="1" onclick="aufGrp(this,'إضافة موظف|تعديل موظف|إيقاف موظف|تفعيل موظف|حذف موظف')">👥 موظفين</button><button class="ch" data-g="1" onclick="aufGrp(this,'حفظ مسودة|حذف مسودة|حذف كل المسودات')">📝 مسودات</button><button class="ch" data-g="1" onclick="aufGrp(this,'صور أوردر|جدول الاستلام')">🔧 أخرى</button></div>
+      <div class="sm" id="auf-sum"></div>
+    </div>
     <div id="au-list"></div>
   </div>
 </div>
@@ -1691,10 +1722,10 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
 <!-- ══ EMPLOYEES TAB (owner only) ══ -->
 <div class="view" id="view-employees">
   <div class="form-card">
-    <div class="form-ttl">👥 إدارة الموظفين والعمولات</div>
+    <div class="form-ttl" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div>👥 الموظفين <small id="emp-count" style="font-weight:700;color:#8B7355;font-size:13px"></small></div><button type="button" class="emp-addbtn" onclick="empOpen()">➕ موظف جديد</button></div>
     <div id="employees-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px"></div>
 
-    <div class="sec-lbl">➕ إضافة موظف جديد</div>
+    <div id="emp-add-box" style="display:none">
     <div class="form-grid">
       <div class="fg"><label>اسم المستخدم (بالإنجليزي، بدون مسافات) <span class="req">*</span></label><input type="text" id="emp-username" dir="ltr" style="text-align:right" placeholder="samah"></div>
       <div class="fg"><label>الاسم الظاهر <span class="req">*</span></label><input type="text" id="emp-displayname" placeholder="سماح"></div>
@@ -1711,74 +1742,11 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
       </div>
     </div>
     <button class="btn btn-gold" onclick="addEmployeeSubmit()" id="emp-add-btn">💾 إضافة الموظف</button>
-  </div>
-</div>
-
-
-</div><!-- /main -->
-
-<!-- ORDER DETAIL PANEL -->
-<div class="panel-bg" id="panel">
-  <div class="panel">
-    <div class="panel-hdr">
-      <div class="panel-ttl" id="panel-ttl">تفاصيل الأوردر</div>
-      <button class="panel-close" onclick="closePanel()">✕</button>
     </div>
-    <div class="panel-body" id="panel-body"></div>
   </div>
 </div>
 
-<!-- EDIT PANEL -->
-<div class="edit-bg" id="edit-panel">
-  <div class="edit-panel">
-    <div class="edit-hdr">
-      <div style="font-size:16px;font-weight:900;color:var(--dark)" id="edit-ttl">تعديل الأوردر</div>
-      <button style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)" onclick="closeEdit()">✕</button>
-    </div>
-    <div id="edit-body"></div>
-  </div>
-</div>
 
-<!-- DIAGNOSTIC PANEL -->
-<div id="diag-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#FFF;border-radius:14px;max-width:520px;width:100%;max-height:80vh;overflow-y:auto;border-top:3px solid #C9A96E">
-    <div style="padding:14px 18px;border-bottom:1px solid #E5D9C7;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#FFF">
-      <strong id="diag-title" style="color:#1A1410;font-size:15px">🔎 تشخيص النظام</strong>
-      <button onclick="document.getElementById('diag-bg').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:#8B7355">✕</button>
-    </div>
-    <div id="diag-body" style="padding:16px 18px;font-size:13px;color:#2C2218;line-height:1.9"></div>
-  </div>
-</div>
-
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
-
-<!-- قائمة النقاط الثلاث لكل يوم -->
-<div id="day-menu-popover" style="display:none;position:fixed;z-index:960;background:#FFFFFF;border:1.5px solid #E5D9C7;border-radius:10px;box-shadow:0 8px 24px rgba(60,30,10,.18);min-width:220px;max-height:70vh;overflow-y:auto">
-  <button onclick="dayMenuAction('print')" style="display:block;width:100%;text-align:right;background:none;border:none;padding:12px 16px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700;color:#1A1410;cursor:pointer">🖨️ طباعة كل طلبات هذا اليوم</button>
-  <button onclick="dayMenuAction('status')" style="display:block;width:100%;text-align:right;background:none;border:none;padding:12px 16px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700;color:#1A1410;cursor:pointer;border-top:1px solid #F0E8DC">🔄 تغيير حالة الكل</button>
-  <div style="padding:8px 16px 4px;font-size:10px;font-weight:800;color:#8B7355;border-top:1px solid #F0E8DC;text-transform:uppercase">فلترة حسب النوع (اختيار متعدد)</div>
-  <div id="day-menu-types"></div>
-</div>
-
-<!-- شاشة تحميل كاملة الحجم — تمنع أي تفاعل أثناء الحفظ/التعديل/الحذف -->
-<div id="fullscreen-loading" style="display:none;position:fixed;inset:0;background:rgba(26,20,16,.8);z-index:2000;align-items:center;justify-content:center;flex-direction:column;gap:18px">
-  <div style="width:52px;height:52px;border:4px solid rgba(232,213,176,.25);border-top-color:#C9A96E;border-radius:50%;animation:spin .8s linear infinite"></div>
-  <div id="fullscreen-loading-text" style="color:#E8D5B0;font-size:16px;font-weight:800;font-family:'Tajawal',sans-serif;text-align:center;padding:0 20px"></div>
-</div>
-
-<!-- شاشة نتيجة العملية — نجاح أو فشل -->
-<div id="fullscreen-result" style="display:none;position:fixed;inset:0;background:rgba(26,20,16,.94);z-index:2001;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:24px">
-  <div id="fullscreen-result-icon" style="font-size:64px;line-height:1"></div>
-  <div id="fullscreen-result-text" style="color:#FFFFFF;font-size:19px;font-weight:900;font-family:'Tajawal',sans-serif;max-width:320px"></div>
-</div>
-
-<!-- LIGHTBOX لتكبير صور الأوردر -->
-<div id="lightbox-bg" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:950;align-items:center;justify-content:center;padding:20px">
-  <img id="lightbox-img" src="" style="max-width:100%;max-height:100%;border-radius:8px">
-</div>
-
-<!-- PRINT MODAL -->
 <!-- ══ PRINT TAB ══ -->
 <div class="view" id="view-print">
   <div class="form-card">
@@ -1914,6 +1882,72 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
     </div>
   </div>
 </div>
+
+</div><!-- /main -->
+
+<!-- ORDER DETAIL PANEL -->
+<div class="panel-bg" id="panel">
+  <div class="panel">
+    <div class="panel-hdr">
+      <div class="panel-ttl" id="panel-ttl">تفاصيل الأوردر</div>
+      <button class="panel-close" onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  </div>
+</div>
+
+<!-- EDIT PANEL -->
+<div class="edit-bg" id="edit-panel">
+  <div class="edit-panel">
+    <div class="edit-hdr">
+      <div style="font-size:16px;font-weight:900;color:var(--dark)" id="edit-ttl">تعديل الأوردر</div>
+      <button style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)" onclick="closeEdit()">✕</button>
+    </div>
+    <div id="edit-body"></div>
+  </div>
+</div>
+
+<!-- DIAGNOSTIC PANEL -->
+<div id="diag-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#FFF;border-radius:14px;max-width:520px;width:100%;max-height:80vh;overflow-y:auto;border-top:3px solid #C9A96E">
+    <div style="padding:14px 18px;border-bottom:1px solid #E5D9C7;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#FFF">
+      <strong id="diag-title" style="color:#1A1410;font-size:15px">🔎 تشخيص النظام</strong>
+      <button onclick="document.getElementById('diag-bg').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:#8B7355">✕</button>
+    </div>
+    <div id="diag-body" style="padding:16px 18px;font-size:13px;color:#2C2218;line-height:1.9"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- قائمة النقاط الثلاث لكل يوم -->
+<div id="day-menu-popover" style="display:none;position:fixed;z-index:960;background:#FFFFFF;border:1.5px solid #E5D9C7;border-radius:10px;box-shadow:0 8px 24px rgba(60,30,10,.18);min-width:220px;max-height:70vh;overflow-y:auto">
+  <button onclick="dayMenuAction('print')" style="display:block;width:100%;text-align:right;background:none;border:none;padding:12px 16px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700;color:#1A1410;cursor:pointer">🖨️ طباعة كل طلبات هذا اليوم</button>
+  <button onclick="dayMenuAction('status')" style="display:block;width:100%;text-align:right;background:none;border:none;padding:12px 16px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700;color:#1A1410;cursor:pointer;border-top:1px solid #F0E8DC">🔄 تغيير حالة الكل</button>
+  <div style="padding:8px 16px 4px;font-size:10px;font-weight:800;color:#8B7355;border-top:1px solid #F0E8DC;text-transform:uppercase">فلترة حسب النوع (اختيار متعدد)</div>
+  <div id="day-menu-types"></div>
+</div>
+
+<!-- شاشة تحميل كاملة الحجم — تمنع أي تفاعل أثناء الحفظ/التعديل/الحذف -->
+<div id="fullscreen-loading" style="display:none;position:fixed;inset:0;background:rgba(26,20,16,.8);z-index:2000;align-items:center;justify-content:center;flex-direction:column;gap:18px">
+  <div style="width:52px;height:52px;border:4px solid rgba(232,213,176,.25);border-top-color:#C9A96E;border-radius:50%;animation:spin .8s linear infinite"></div>
+  <div id="fullscreen-loading-text" style="color:#E8D5B0;font-size:16px;font-weight:800;font-family:'Tajawal',sans-serif;text-align:center;padding:0 20px"></div>
+</div>
+
+<!-- شاشة نتيجة العملية — نجاح أو فشل -->
+<div id="fullscreen-result" style="display:none;position:fixed;inset:0;background:rgba(26,20,16,.94);z-index:2001;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:24px">
+  <div id="fullscreen-result-icon" style="font-size:64px;line-height:1"></div>
+  <div id="fullscreen-result-text" style="color:#FFFFFF;font-size:19px;font-weight:900;font-family:'Tajawal',sans-serif;max-width:320px"></div>
+</div>
+
+<!-- LIGHTBOX لتكبير صور الأوردر -->
+<div id="lightbox-bg" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:950;align-items:center;justify-content:center;padding:20px">
+  <img id="lightbox-img" src="" style="max-width:100%;max-height:100%;border-radius:8px">
+</div>
+
+<!-- PRINT MODAL -->
+
 
 <!-- PRINT CONTAINER — only visible when printing -->
 <div id="print-container" style="display:none"></div>
@@ -2427,10 +2461,24 @@ function auPrintNames(via,sel,mode){
 // ── عرض السجل (لصاحب النظام) ──
 const AUV={entries:[],more:false,q:'',act:'',user:'',users:[]};
 let _auT=null; function auDeb(){ clearTimeout(_auT); _auT=setTimeout(()=>auLoad(true),350); }
+function auIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function aufRange(days){ const d1=document.getElementById('au-d1'),d2=document.getElementById('au-d2'); if(!d1||!d2) return; d2.value=''; if(days===0) d1.value=''; else { const d=new Date(); d.setDate(d.getDate()-(days===1?0:days)); d1.value=auIso(d); } const p=document.getElementById('auf-panel'); if(p) p.hidden=true; aufSync(); auLoad(true); }
+function aufSync(){
+  const d1=(document.getElementById('au-d1')||{}).value||'', d2=(document.getElementById('au-d2')||{}).value||''; let k='custom';
+  if(!d1&&!d2) k='0'; else if(!d2){ const n=Math.round((new Date(auIso(new Date())+'T00:00:00')-new Date(d1+'T00:00:00'))/864e5); if(n===0) k='1'; else if(n===7||n===30) k=String(n); }
+  document.querySelectorAll('#au-f [data-r]').forEach(e=>e.classList.toggle('on',e.dataset.r===k));
+  const sm=document.getElementById('auf-sum'); if(!sm) return;
+  const us=document.getElementById('au-user'); const un=(AUV.user&&us&&us.selectedOptions[0])?us.selectedOptions[0].text:'';
+  const lbl={'1':'اليوم','7':'آخر 7 أيام','30':'آخر 30 يوم','0':'كل السجل','custom':'فترة محددة'}[k];
+  sm.textContent='📅 '+lbl+(un?' · 👤 '+un:'');
+}
+function aufTg(){ const p=document.getElementById('auf-panel'); if(p) p.hidden=!p.hidden; }
+function aufGrp(el,acts){ document.querySelectorAll('#au-f [data-g]').forEach(e=>e.classList.toggle('on',e===el)); AUV.act=acts; auLoad(true); }
 async function auOpen(){
   if(!(currentUser&&currentUser.role==='owner')) return;
   // افتراضياً: آخر 30 يوم (التاريخ ظاهر وبتقدري تغيّريه أو تمسحيه لعرض كل السجل)
-  const d1=document.getElementById('au-d1'); if(d1&&!AUV.inited){ AUV.inited=1; const d=new Date(); d.setDate(d.getDate()-30); d1.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  const d1=document.getElementById('au-d1'); if(d1&&!AUV.inited){ AUV.inited=1; const d=new Date(); d.setDate(d.getDate()-30); d1.value=auIso(d); }
+  aufSync();
   auLoad(true);
 }
 async function auLoad(reset){
@@ -2523,7 +2571,7 @@ const AU_COL={'حذف أوردر':'#B00020','تجميد أوردر (نقل لل�
 function auRender(){
   const box=document.getElementById('au-list'); if(!box) return;
   const q=(AUV.q||'').trim().toLowerCase();
-  const arr=AUV.entries.filter(e=>(!AUV.act||e.act===AUV.act)&&(!AUV.user||e.user===AUV.user)&&(!q||(e.orderId+' '+e.summary+' '+e.name+' '+e.user+' '+e.act).toLowerCase().indexOf(q)>=0));
+  const arr=AUV.entries.filter(e=>(!AUV.act||AUV.act.split('|').indexOf(e.act)>=0)&&(!AUV.user||e.user===AUV.user)&&(!q||(e.orderId+' '+e.summary+' '+e.name+' '+e.user+' '+e.act).toLowerCase().indexOf(q)>=0));
   if(!arr.length){ box.innerHTML='<div style="padding:30px;text-align:center;color:#8B7355">ما في حركات'+(AUV.entries.length?' بهالفلتر':' مسجّلة بعد')+'</div>'; return; }
   const col=AU_COL;
   AUV.shown=arr;
@@ -2759,7 +2807,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v192<br>
+       <strong>الإصدار:</strong> v193<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2783,7 +2831,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v192 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v193 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -2825,7 +2873,7 @@ function renderCal(){
   const lastWeek  = getWeekDays(weekOffset + WEEKS_SHOWN - 1);
   const lastDay   = lastWeek[lastWeek.length-1]; // آخر يوم بالنطاق — مرن بغض النظر عن حجم النافذة
   document.getElementById('week-lbl').textContent =
-    fmtShort(firstWeek[0])+' — '+fmtShort(lastDay)+' — '+lastDay.getFullYear();
+    '\u2067'+fmtShort(firstWeek[0])+' — '+fmtShort(lastDay)+'/'+lastDay.getFullYear()+'\u2069';
 
   // فلترة الحالات (غير حساسة لحالة الأحرف)
   const fs = String(filterStatus||'all').toLowerCase();
@@ -2974,16 +3022,15 @@ function miniCard(o, withThumbs){
   const id = o['Order ID']||'';
   const type = o['Product Type']||'';
   const groom=o['Groom']||''; const bride=o['Bride']||'';
-  const isBouquet2 = type==='Bouquet';
-  const bqNote = o['Notes']?(o['Notes'].length>15?o['Notes'].slice(0,15)+'...':o['Notes']):''; 
-  // صندوق المهر: الأسماء إضافة اختيارية — بدونها نعرض اسم المستلم بدل ترك الكارد يعرض رقم الأوردر
+  const rec=o['Recipient']||'', area=o['Area']||'', gov=o['Governorate']||'', model=o['Model']||'';
+  const bqNote = o['Notes']?(o['Notes'].length>18?o['Notes'].slice(0,18)+'…':o['Notes']):'';
+  // الاسم الرئيسي دايماً اسم شخص (مش ملاحظات): خريج / مستلمة المسكة / العروسين
   const names = type==='Graduation' ? bride
-              : isBouquet2 ? ('مسكة عروس'+(bqNote?' — '+bqNote:'')).trim()
-              : type==='MahrBox' ? ((groom||bride) ? [bride,groom].filter(Boolean).join(' ❤️ ') : ('صندوق مهر — '+(o['Recipient']||'—')))
+              : type==='Bouquet' ? (rec||bride||('مسكة عروس'+(bqNote?' — '+bqNote:'')))
+              : type==='MahrBox' ? ((groom||bride) ? [bride,groom].filter(Boolean).join(' ❤️ ') : (rec||'صندوق مهر'))
               : [bride,groom].filter(Boolean).join(' ❤️ ');
   const status = normStatus(o);
   const st = STATUSES[status]||STATUSES.New;
-  const total = parseFloat(o['Total']||0);
   const grandTotal = amountToCollect(o);
   const paidMark = isPaidUp(o) ? ' ✅' : '';
   const typeAr = TYPE_AR[type]||type;
@@ -2991,6 +3038,12 @@ function miniCard(o, withThumbs){
   const sel = selectedIds.has(id);
   const createdBy = o['CreatedBy']||'';
   const byTag = createdBy ? `<span class="mc-by">👤 ${createdBy}</span>` : '';
+  // سطر المستلم والمنطقة (للبحث السريع): المستلم بس إذا مختلف عن الاسم الرئيسي
+  const showRec = rec && rec!==names && rec!==bride && rec!==groom;
+  const where = area || gov;
+  // سطر واحد: المستلم · المنطقة · الموديل (بيلف لسطر تاني بس إذا ما اتسع)
+  const whoHtml = (showRec||where||model) ? `<div class="mc-who">${showRec?`<span>👤 <b>${rec}</b></span>`:''}${where?`<span>📍 ${where}</span>`:''}${model?`<span class="mc-mdl">🎁 ${model}</span>`:''}</div>` : '';
+  const modelHtml = '';
   // للموظفات (إدخال/تجهيز): صور الأوردر مكان السعر — 2 على الموبايل و3 على الشاشات الواسعة، والباقي من تفاصيل الأوردر
   let thumbs='', hasT=false;
   if(withThumbs && currentUser && currentUser.role!=='owner'){
@@ -3002,14 +3055,17 @@ function miniCard(o, withThumbs){
       hasT=true;
     }
   }
+  const ml = hasT ? ' style="margin-left:'+((window.innerWidth>=700?3:2)*51+4)+'px"' : '';
   return `<div class="mc ${st.cls} ${tc} ${sel?'selected':''} ${hasT?'has-thumbs':''} ${sgIsUnp(o,status)?'unp':''}" id="mc-${id}" onclick="handleMC('${id}')">
-    <div class="mc-names" ${hasT?'style="margin-left:'+((window.innerWidth>=700?3:2)*51+4)+'px"':''}>${names||id}</div>
-    <div class="mc-row" ${hasT?'style="margin-left:'+((window.innerWidth>=700?3:2)*51+4)+'px"':''}>
+    <div class="mc-names"${ml}>${names||id}</div>
+    ${hasT?whoHtml.replace('class="mc-who"','class="mc-who"'+ml):whoHtml}
+    ${hasT?modelHtml.replace('class="mc-model"','class="mc-model"'+ml):modelHtml}
+    <div class="mc-row"${ml}>
       <span class="mc-type ${tc}">${typeAr}</span>
       <span class="mc-st ${st.cls}">${st.lbl}</span>
+      ${createdBy?`<span class="mc-by-in">👤 ${createdBy}</span>`:''}
       ${hasT?'':`<span class="mc-price">${grandTotal}د.أ${paidMark}</span>`}
     </div>
-    ${byTag}
     ${thumbs}
     ${sgDotOn()?'<span class="mc-dot" title="غير مطبوع"></span>':''}
   </div>`;
@@ -5180,6 +5236,7 @@ function switchTab(t){
   }
   document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',['cal','chats','add','print','drafts','employees','log'][i]===t));
   document.querySelectorAll('.view').forEach(el=>el.classList.remove('on'));
+  { const at=document.querySelector('.tab.on'); if(at&&at.scrollIntoView) try{ at.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
   const viewEl = document.getElementById('view-'+t);
   if(viewEl) viewEl.classList.add('on');
   else document.getElementById('view-cal').classList.add('on');
@@ -6183,8 +6240,20 @@ async function loadEmployees(){
   }
 }
 
+function empOpen(){
+  if(document.getElementById('emp-ov')) return;
+  const bg=document.createElement('div'); bg.className='emp-sheet-bg'; bg.id='emp-ov'; bg.onclick=e=>{ if(e.target===bg) empClose(); };
+  bg.innerHTML='<div class="emp-sheet"><div class="sh"><b>➕ إضافة موظف جديد</b><button type="button" class="emp-x" onclick="empClose()">✕</button></div><div id="emp-slot"></div></div>';
+  document.body.appendChild(bg); const bx=document.getElementById('emp-add-box'); bx.style.display='block'; document.getElementById('emp-slot').appendChild(bx);
+}
+function empClose(){
+  const bg=document.getElementById('emp-ov'); const bx=document.getElementById('emp-add-box');
+  if(bx){ bx.style.display='none'; const card=document.querySelector('#view-employees .form-card'); if(card) card.appendChild(bx); }
+  if(bg) bg.remove();
+}
 function renderEmployees(list){
   const box = document.getElementById('employees-list');
+  const cn=document.getElementById('emp-count'); if(cn) cn.textContent='('+(list?list.length:0)+')';
   if(!list.length){ box.innerHTML = '<div style="color:#B8A898;font-size:13px">ما في موظفين مضافين بعد</div>'; return; }
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   box.innerHTML = list.map(emp=>{
@@ -6362,7 +6431,7 @@ async function addEmployeeSubmit(){
       data: JSON.stringify({username, displayName, password, commissionRate: rate, role, symbols: (document.getElementById('emp-symbols').value||'').trim()})});
     if(!res || res.error) throw new Error((res&&res.error)||'خطأ');
     try{ if(res&&res._au) throw 0; auPush('إضافة موظف','','إضافة موظف: '+displayName+' ('+username+') — '+(role==='prep'?'تجهيز':'إدخال طلبات')+(role==='prep'?'':' — عمولة '+rate),{kind:'emp',user:username,name:displayName,role:role,rate:rate,symbols:(document.getElementById('emp-symbols').value||'').trim()}); }catch(e){}
-    toast('✅ تمت إضافة الموظف');
+    toast('✅ تمت إضافة الموظف'); empClose();
     ['emp-username','emp-displayname','emp-password','emp-rate','emp-symbols'].forEach(id=>document.getElementById(id).value='');
     loadEmployees();
   }catch(e){ toast('❌ '+e.message); }
