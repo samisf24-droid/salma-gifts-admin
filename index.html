@@ -284,9 +284,10 @@ body.staff-view:not(.prep-view) .cal-day-block-cnt{display:none}
 .mc.has-thumbs{min-height:62px}
 .mc-names{white-space:normal;line-height:1.35;font-size:13.5px}
 .mc-by-in{font-size:10.5px;color:#B8A898;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
-.mc-who{font-size:12px;color:#5A4636;margin:1px 0 3px;display:flex;gap:10px;flex-wrap:wrap;line-height:1.35}
+.mc-who{font-size:11.5px;color:#6B5240;margin:0 0 4px;display:flex;gap:10px;flex-wrap:wrap;line-height:1.35}
 .mc-who span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.mc-who .mc-mdl{color:#7A6450}
+.mc-mdl-chip{font-size:10.5px;font-weight:700;color:#5A4636;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:4px;padding:2px 6px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-row2{margin-top:4px}
 .mc-who b{font-weight:800;color:#1A1410}
 .mc-model{font-size:11.5px;color:#7A6450;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-by{display:block;font-size:9.5px;color:#B8A898;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3038,11 +3039,11 @@ function miniCard(o, withThumbs){
   const sel = selectedIds.has(id);
   const createdBy = o['CreatedBy']||'';
   const byTag = createdBy ? `<span class="mc-by">👤 ${createdBy}</span>` : '';
-  // سطر المستلم والمنطقة (للبحث السريع): المستلم بس إذا مختلف عن الاسم الرئيسي
+  // ٤ أسطر: ١) الأسماء ٢) المستلم (صغير) + المحافظة ٣) النوع + الموديل المختصر ٤) الحالة + الموظفة
   const showRec = rec && rec!==names && rec!==bride && rec!==groom;
-  const where = area || gov;
-  // سطر واحد: المستلم · المنطقة · الموديل (بيلف لسطر تاني بس إذا ما اتسع)
-  const whoHtml = (showRec||where||model) ? `<div class="mc-who">${showRec?`<span>👤 <b>${rec}</b></span>`:''}${where?`<span>📍 ${where}</span>`:''}${model?`<span class="mc-mdl">🎁 ${model}</span>`:''}</div>` : '';
+  const shortModel = String(model||'').split(/\s[–—-]\s|:|\n|،/)[0].replace(/[\s+]*اليد.*$/,'').replace(/[\s+]+$/,'').trim();
+  const mdl = shortModel.length>24 ? shortModel.slice(0,24).trim()+'…' : shortModel;
+  const whoHtml = (showRec||gov) ? `<div class="mc-who">${showRec?`<span>${rec}</span>`:''}${gov?`<span>📍 ${gov}</span>`:''}</div>` : '';
   const modelHtml = '';
   // للموظفات (إدخال/تجهيز): صور الأوردر مكان السعر — 2 على الموبايل و3 على الشاشات الواسعة، والباقي من تفاصيل الأوردر
   let thumbs='', hasT=false;
@@ -3062,9 +3063,11 @@ function miniCard(o, withThumbs){
     ${hasT?modelHtml.replace('class="mc-model"','class="mc-model"'+ml):modelHtml}
     <div class="mc-row"${ml}>
       <span class="mc-type ${tc}">${typeAr}</span>
+      ${mdl?`<span class="mc-mdl-chip">${mdl}</span>`:''}
+    </div>
+    <div class="mc-row mc-row2"${ml}>
       <span class="mc-st ${st.cls}">${st.lbl}</span>
       ${createdBy?`<span class="mc-by-in">👤 ${createdBy}</span>`:''}
-      ${hasT?'':`<span class="mc-price">${grandTotal}د.أ${paidMark}</span>`}
     </div>
     ${thumbs}
     ${sgDotOn()?'<span class="mc-dot" title="غير مطبوع"></span>':''}
