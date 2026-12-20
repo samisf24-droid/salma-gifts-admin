@@ -1215,7 +1215,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
 <div class="hdr">
   <div class="hdr-brand">هدايا سلمى ✦</div>
   <div style="display:flex;align-items:center;gap:8px">
-    <button id="hdr-log-btn" onclick="auOpen()" title="سجل الحركات" style="display:none;background:none;border:1px solid rgba(201,169,110,.35);border-radius:8px;width:34px;height:34px;color:var(--gold-l);font-size:15px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0">📜</button>
+    
     <button id="hdr-dash-btn" onclick="openDashboard()" title="الداشبورد" style="display:none;background:none;border:1px solid rgba(201,169,110,.35);border-radius:8px;width:34px;height:34px;color:var(--gold-l);font-size:15px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0">📊</button>
     <button onclick="doLogout()" title="تسجيل الخروج" style="background:none;border:1px solid rgba(201,169,110,.35);border-radius:8px;padding:0 10px;height:34px;color:var(--gold-l);font-family:Tajawal,sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px;flex-shrink:0">🚪 خروج</button>
     <button id="refresh-btn" onclick="loadOrders();chTopRefresh()" style="background:#C9A96E;border:none;border-radius:8px;cursor:pointer;color:#1A1410;font-size:12px;font-weight:800;padding:0 12px;font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;white-space:nowrap;height:34px;flex-shrink:0">↻ تحديث</button>
@@ -1226,7 +1226,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v184</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v186</span>
   </div>
 </div>
 <div class="tabs">
@@ -1236,6 +1236,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <button class="tab no-print" id="tab-print-btn" onclick="switchTab('print')">🖨️ طباعة</button>
   <button class="tab no-print" onclick="switchTab('drafts')" id="tab-drafts">📝 المسودات</button>
   <button class="tab no-print" onclick="switchTab('employees')" id="tab-employees" style="display:none">👥 الموظفين</button>
+  <button class="tab no-print" onclick="switchTab('log')" id="tab-log" style="display:none">📜 السجل</button>
 </div>
 </div><!-- /sticky-hdr-wrap -->
 
@@ -1673,6 +1674,15 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
       <button onclick="clearAllDrafts()" style="background:#FFF0F0;color:#C0392B;border:1.5px solid #FFCDD2;border-radius:8px;padding:6px 12px;font-family:Tajawal,sans-serif;font-size:12px;font-weight:700;cursor:pointer">حذف الكل</button>
     </div>
     <div id="drafts-list"></div>
+  </div>
+</div>
+
+<!-- ══ LOG TAB (owner only) ══ -->
+<div class="view" id="view-log">
+  <div class="form-card">
+    <div class="form-ttl" style="display:flex;align-items:center;justify-content:space-between;gap:8px">📜 سجل الحركات <button onclick="auLoad(true)" style="background:#C9A96E;border:none;border-radius:8px;padding:6px 12px;font-family:inherit;font-weight:800;cursor:pointer">↻ تحديث</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="au-q" oninput="AUV.q=this.value;auRender()" placeholder="بحث: رقم أوردر، اسم، موظف..." style="flex:1;min-width:150px;padding:9px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:14px"><select id="au-act" onchange="AUV.act=this.value;auRender()" style="padding:9px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:14px;background:#fff"><option value="">كل الإجراءات</option><option>إضافة أوردر</option><option>تعديل أوردر</option><option>إلغاء أوردر</option><option>حذف أوردر</option><option>تجميد أوردر (نقل للمسودات)</option><option>حفظ مسودة</option><option>حذف مسودة</option><option>خصم عمولة</option><option>استعادة عمولة</option><option>خصم من موظف</option></select></div>
+    <div id="au-list"></div>
   </div>
 </div>
 
@@ -2171,7 +2181,7 @@ function applyRoleUI(){
   if(empTab) empTab.style.display = isOwner ? '' : 'none';
   const dashTab = document.getElementById('hdr-dash-btn');
   if(dashTab) dashTab.style.display = isOwner ? 'flex' : 'none';
-  const logBtn = document.getElementById('hdr-log-btn'); if(logBtn) logBtn.style.display = isOwner ? 'flex' : 'none';
+  const logTab = document.getElementById('tab-log'); if(logTab) logTab.style.display = isOwner ? '' : 'none';
   const printTab = document.getElementById('tab-print-btn');
   // مسؤول التجهيز يحتاج الطباعة لتوزيع المهام على الفريق
   if(printTab) printTab.style.display = (isOwner || isPrep) ? '' : 'none';
@@ -2236,7 +2246,7 @@ function startApp(){
   try{
     const cached = localStorage.getItem('sg_cached_orders');
     if(cached){
-      allOrders = JSON.parse(cached);
+      allOrders = JSON.parse(cached); auRebase();
       renderCal();
       updateStats();
     }
@@ -2274,10 +2284,13 @@ window.addEventListener('DOMContentLoaded', ()=>{
 async function writeToSheet(params, usePost){
   const isAuthRequired = AUTH_REQUIRED_ACTIONS.includes(params.action);
   let snap=null;
-  if(params.action==='updateOrder'||params.action==='deleteOrder'){ try{ const o=allOrders.find(x=>x['Order ID']===params.id); if(o) snap=JSON.parse(JSON.stringify(o)); }catch(e){} }
+  // «قبل»: آخر نسخة مؤكدة من السيرفر (AU_BASE) — لأن الواجهة تعدّل allOrders فوراً قبل الحفظ (تحديث فوري)، فلقطتها بتكون «بعد» أصلاً
+  if(params.action==='deleteDraft'){ try{ const dr=(cachedDrafts||[]).find(x=>x.id===params.id); if(dr) snap=JSON.parse(JSON.stringify(dr)); }catch(e){} }
+  if(params.action==='updateOrder'||params.action==='deleteOrder'){ try{ const o=AU_BASE[params.id]||allOrders.find(x=>x['Order ID']===params.id); if(o) snap=JSON.parse(JSON.stringify(o)); }catch(e){} }
   const res = (usePost || isAuthRequired) ? await apiPost(params) : await apiCall(params);
   if(!res || res.success !== true) throw new Error((res && res.error) || 'تعذّر تأكيد العملية من قاعدة البيانات');
   try{ if(['addOrder','updateOrder','deleteOrder','saveDraft','deleteDraft'].includes(params.action)) sgAudit(params.action,params,snap,res); }catch(e){}
+  try{ if(params.action==='updateOrder'&&AU_BASE[params.id]) Object.assign(AU_BASE[params.id],JSON.parse(params.data)); else if(params.action==='deleteOrder') delete AU_BASE[params.id]; }catch(e){}
   return res;
 }
 // ═══ سجل الحركات (Audit) — يُسجَّل كل إجراء على الأوردرات/المسودات: مين + متى + شو تغيّر (قبل/بعد) ═══
@@ -2285,6 +2298,8 @@ const AU_LBL={'Order ID':'رقم الأوردر','Status':'الحالة','Produc
   productType:'النوع',model:'الموديل',color:'اللون',pkgType:'نوع البكج',groom:'العريس',bride:'العروس/الخريج',occasionDate:'تاريخ المناسبة',phrase:'العبارة',verse:'الآية',notes:'ملاحظات',additions:'الإضافات',deliveryDay:'يوم التوصيل',deliveryDate:'تاريخ التسليم',recipient:'المستلم',phone:'الهاتف',governorate:'المحافظة',area:'المنطقة',deliveryNotes:'ملاحظات التوصيل',total:'السعر',paid:'مدفوع',link:'رابط',status:'الحالة',createdAt:'وقت الإضافة'};
 const AU_ST={New:'طلب جديد',Preparing:'جاري التجهيز',Shipped:'مع التوصيل',Done:'تم التسليم',Cancelled:'ملغي',Waiting:'بانتظار تأكيد'};
 window._auCtx='';
+let AU_BASE={};
+function auRebase(){ try{ AU_BASE={}; (allOrders||[]).forEach(o=>{ AU_BASE[o['Order ID']]=JSON.parse(JSON.stringify(o)); }); }catch(e){} }
 function auQ(){ try{ return JSON.parse(localStorage.getItem('sg_audit_q')||'[]')||[]; }catch(e){ return []; } }
 function auQSave(q){ try{ localStorage.setItem('sg_audit_q',JSON.stringify(q.slice(-60))); }catch(e){} }
 let AU_BUSY=false;
@@ -2297,6 +2312,7 @@ async function auFlush(){
   AU_BUSY=false;
 }
 function auPush(act,orderId,summary,details){
+  details=details||{}; try{ details.dev=((navigator.userAgent||'').match(/\(([^)]*)\)/)||[,''])[1].slice(0,90); }catch(e){}
   const q=auQ(); q.push({act:act,orderId:orderId||'',summary:String(summary||'').slice(0,280),details:JSON.stringify(details||{})}); auQSave(q); auFlush();
 }
 function auVal(k,v){ if(v===undefined||v===null) return ''; v=String(v); return k==='Status'?(AU_ST[v]||v):v; }
@@ -2317,7 +2333,7 @@ function sgAudit(act,params,snap,res){
     if(st) sum=(d.Status==='Cancelled'?'إلغاء ':'تغيير حالة ')+params.id+': '+(st.from||'—')+' ← '+(st.to||'—');
     else if(ch.some(c=>c.k==='Delivery Date')){ const c=ch.find(c=>c.k==='Delivery Date'); sum='نقل موعد '+params.id+': '+c.from+' ← '+c.to; }
     else sum='تعديل '+params.id+' ('+ch.map(c=>AU_LBL[c.k]||c.k).slice(0,5).join('، ')+(ch.length>5?'…':'')+')';
-    auPush(st&&d.Status==='Cancelled'?'إلغاء أوردر':'تعديل أوردر',params.id,sum+(snap?' — '+auNames(snap):''),{changes:ch});
+    auPush(st&&d.Status==='Cancelled'?'إلغاء أوردر':'تعديل أوردر',params.id,sum+(snap?' — '+auNames(snap):''),{changes:ch,before:snap||null,after:snap?Object.assign({},snap,d):d});
     if(st&&(d.Status==='Cancelled'||st.from==='ملغي')) auCommission([params.id]);
   } else if(act==='deleteOrder'){
     const lbl=ctx==='freeze'?'تجميد أوردر (نقل للمسودات)':'حذف أوردر';
@@ -2326,9 +2342,10 @@ function sgAudit(act,params,snap,res){
   } else if(act==='saveDraft'){
     if(ctx==='freeze') return;
     let d={}; try{ d=JSON.parse(params.data); }catch(e){}
-    auPush('حفظ مسودة',params.id,'حفظ مسودة — '+[d.groom,d.bride||d.gradname].filter(Boolean).join(' & '),{draft:d});
+    auPush('حفظ مسودة',params.id,'حفظ مسودة — '+[d.groom,d.bride||d.gradname].filter(Boolean).join(' & '),{draft:d,draftId:params.id,savedAt:params.savedAt||''});
   } else if(act==='deleteDraft'){
-    auPush('حذف مسودة',params.id,'حذف مسودة '+params.id,{});
+    const nm=snap&&snap.data?[snap.data.groom,snap.data.bride||snap.data.gradname].filter(Boolean).join(' & '):'';
+    auPush('حذف مسودة',params.id,(ctx==='draftload'?'نقل مسودة للتعديل (حُذفت بعد التحميل) ':'حذف مسودة ')+(nm?'— '+nm:params.id),{deleted:snap&&snap.data?snap.data:{},draftId:params.id,savedAt:snap?snap.savedAt:'',draftBy:snap?snap.createdBy:'',via:ctx==='draftload'?'تحميل المسودة للتعديل':'حذف مباشر'});
   }
 }
 async function auCommission(ids){
@@ -2339,19 +2356,7 @@ async function auCommission(ids){
 }
 // ── عرض السجل (لصاحب النظام) ──
 const AUV={entries:[],more:false,q:'',act:''};
-async function auOpen(){
-  let ov=document.getElementById('au-ov');
-  if(!ov){
-    ov=document.createElement('div'); ov.id='au-ov';
-    ov.style.cssText='position:fixed;inset:0;z-index:2000;background:#F5F0E8;display:flex;flex-direction:column;direction:rtl;font-family:Tajawal,sans-serif';
-    ov.innerHTML='<div style="background:#1A1410;color:#E8D5B0;padding:12px 16px;display:flex;align-items:center;gap:10px"><b style="flex:1;font-size:16px">📜 سجل الحركات</b><button onclick="auLoad(true)" style="background:#C9A96E;border:none;border-radius:8px;padding:7px 12px;font-family:inherit;font-weight:800;cursor:pointer">↻</button><button onclick="document.getElementById(\'au-ov\').style.display=\'none\'" style="background:none;border:1px solid rgba(201,169,110,.5);color:#E8D5B0;border-radius:8px;padding:7px 12px;font-family:inherit;font-weight:800;cursor:pointer">✕ إغلاق</button></div>'+
-      '<div style="padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap"><input id="au-q" oninput="AUV.q=this.value;auRender()" placeholder="بحث: رقم أوردر، اسم، موظف..." style="flex:1;min-width:150px;padding:9px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:14px"><select id="au-act" onchange="AUV.act=this.value;auRender()" style="padding:9px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:14px;background:#fff"><option value="">كل الإجراءات</option><option>إضافة أوردر</option><option>تعديل أوردر</option><option>إلغاء أوردر</option><option>حذف أوردر</option><option>تجميد أوردر (نقل للمسودات)</option><option>حفظ مسودة</option><option>حذف مسودة</option><option>خصم عمولة</option><option>استعادة عمولة</option></select></div>'+
-      '<div id="au-list" style="flex:1;overflow:auto;padding:0 12px 24px"></div>';
-    document.body.appendChild(ov);
-  }
-  ov.style.display='flex';
-  auLoad(true);
-}
+async function auOpen(){ if(!(currentUser&&currentUser.role==='owner')) return; auLoad(true); }
 async function auLoad(reset){
   const box=document.getElementById('au-list'); if(!box) return;
   if(reset){ AUV.entries=[]; box.innerHTML='<div style="padding:30px;text-align:center;color:#8B7355">جاري التحميل...</div>'; }
@@ -2363,20 +2368,40 @@ async function auLoad(reset){
   }catch(e){ box.innerHTML='<div style="padding:30px;text-align:center;color:#B00020">❌ '+chEsc(e.message)+'</div>'; }
 }
 function auTbl(rows){ return '<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px">'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td style="border:1px solid #E5D9C7;padding:5px 7px;'+(i===0?'font-weight:800;background:#FAF5EC;white-space:nowrap;':'')+'">'+chEsc(String(c))+'</td>').join('')+'</tr>').join('')+'</table>'; }
+const AU_SEC={before:'الأوردر كاملاً قبل التعديل',after:'الأوردر كاملاً بعد التعديل',deleted:'كل تفاصيل المحذوف',draft:'محتوى المسودة'};
+function auObjTbl(o){ const rows=Object.keys(o||{}).filter(k=>o[k]!==''&&o[k]!==null&&o[k]!==undefined&&k!=='ClientReqId').map(k=>[AU_LBL[k]||k,typeof o[k]==='object'?JSON.stringify(o[k]):auVal(k,o[k])]); return rows.length?auTbl(rows):'<div style="color:#8B7355;font-size:12px">—</div>'; }
+function auSec(t,h){ return '<div style="margin-top:12px"><div style="font-weight:800;color:#8B6D2F;font-size:13px">'+t+'</div>'+h+'</div>'; }
 function auDetail(e){
   let d={}; try{ d=JSON.parse(e.details||'{}'); }catch(x){ return '<div style="color:#8B7355">—</div>'; }
-  if(d.changes) return auTbl([['الحقل','قبل','بعد']].concat(d.changes.map(c=>[AU_LBL[c.k]||c.k,c.from||'—',c.to||'—'])));
-  const snap=d.deleted||d.after||d.draft; if(snap){ const rows=Object.keys(snap).filter(k=>snap[k]!==''&&snap[k]!==null&&snap[k]!==undefined&&k!=='ClientReqId').map(k=>[AU_LBL[k]||k,auVal(k,snap[k])]); return rows.length?auTbl(rows):'<div style="color:#8B7355">—</div>'; }
-  if(d.kind) return auTbl([['الموظف',d.user],['المبلغ',d.amount+' د.أ'],['السبب',d.note],['الأوردر',d.oid]]);
-  return '<div style="color:#8B7355">لا تفاصيل إضافية</div>';
+  let h='';
+  if(d.changes) h+=auSec('التغييرات (قبل ← بعد)',auTbl([['الحقل','قبل','بعد']].concat(d.changes.map(c=>[AU_LBL[c.k]||c.k,c.from||'—',c.to||'—']))));
+  ['before','after','deleted','draft'].forEach(k=>{ if(d[k]&&typeof d[k]==='object') h+=auSec(AU_SEC[k],auObjTbl(d[k])); });
+  const meta=[]; if(d.via) meta.push(['الطريقة',d.via]); if(d.draftId) meta.push(['رقم المسودة',d.draftId]); if(d.savedAt) meta.push(['وقت حفظ المسودة',d.savedAt]); if(d.draftBy) meta.push(['صاحب المسودة',d.draftBy]);
+  if(d.kind){ meta.push(['الموظف',d.user],['المبلغ',d.amount+' د.أ'],['السبب',d.note]); if(d.oid) meta.push(['الأوردر',d.oid]); }
+  const known={changes:1,before:1,after:1,deleted:1,draft:1,via:1,draftId:1,savedAt:1,draftBy:1,kind:1,user:1,amount:1,note:1,oid:1,dev:1};
+  Object.keys(d).forEach(k=>{ if(!known[k]) meta.push([k,typeof d[k]==='object'?JSON.stringify(d[k]):d[k]]); });
+  if(meta.length) h+=auSec('معلومات إضافية',auTbl(meta));
+  return h||'<div style="color:#8B7355">لا تفاصيل إضافية</div>';
+}
+function auPop(i){
+  const e=AUV.shown&&AUV.shown[i]; if(!e) return;
+  let d={}; try{ d=JSON.parse(e.details||'{}'); }catch(x){}
+  let ov=document.getElementById('au-pop'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='au-pop';
+  ov.style.cssText='position:fixed;inset:0;z-index:3000;background:rgba(20,14,8,.55);display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Tajawal,sans-serif';
+  ov.onclick=ev=>{ if(ev.target===ov) ov.remove(); };
+  const head=auTbl([['الإجراء',e.act],['المنفّذ',(e.name||e.user)+' ('+e.user+(e.role?' — '+e.role:'')+')'],['الوقت',e.time],['رقم الأوردر',e.orderId||'—'],['الملخّص',e.summary]].concat(d.dev?[['الجهاز',d.dev]]:[]));
+  ov.innerHTML='<div style="background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:88vh;display:flex;flex-direction:column"><div style="padding:13px 16px;border-bottom:1px solid #E5D9C7;display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">📜 تفاصيل الحركة</b><button onclick="document.getElementById(\'au-pop\').remove()" style="background:none;border:1px solid #D9C9A8;border-radius:8px;padding:5px 11px;font-family:inherit;font-weight:800;cursor:pointer">✕</button></div><div style="overflow:auto;padding:4px 16px 20px">'+head+auDetail(e)+'</div></div>';
+  document.body.appendChild(ov);
 }
 function auRender(){
   const box=document.getElementById('au-list'); if(!box) return;
   const q=(AUV.q||'').trim().toLowerCase();
   const arr=AUV.entries.filter(e=>(!AUV.act||e.act===AUV.act)&&(!q||(e.orderId+' '+e.summary+' '+e.name+' '+e.user+' '+e.act).toLowerCase().indexOf(q)>=0));
   if(!arr.length){ box.innerHTML='<div style="padding:30px;text-align:center;color:#8B7355">ما في حركات'+(AUV.entries.length?' بهالفلتر':' مسجّلة بعد')+'</div>'; return; }
-  const col={'حذف أوردر':'#B00020','تجميد أوردر (نقل للمسودات)':'#1565C0','إلغاء أوردر':'#B26A00','إضافة أوردر':'#2E7D32','خصم عمولة':'#B00020','استعادة عمولة':'#2E7D32'};
-  box.innerHTML=arr.map((e,i)=>'<div style="background:#fff;border:1px solid #E5D9C7;border-radius:10px;margin-bottom:8px;overflow:hidden"><div onclick="var n=this.nextElementSibling;n.style.display=n.style.display===\'none\'?\'block\':\'none\'" style="padding:9px 11px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#8B7355"><span>👤 '+chEsc(e.name||e.user)+'</span><span>'+chEsc(e.time)+'</span></div><div style="margin-top:3px"><span style="display:inline-block;background:'+(col[e.act]||'#8B6D2F')+';color:#fff;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:800">'+chEsc(e.act)+'</span> <span style="font-size:13.5px;font-weight:700">'+chEsc(e.summary)+'</span></div></div><div style="display:none;padding:2px 11px 11px;border-top:1px dashed #E5D9C7">'+auDetail(e)+'</div></div>').join('')+(AUV.more?'<button onclick="auLoad(false)" style="width:100%;padding:11px;border:1.5px solid #C9A96E;background:#FAF5EC;border-radius:8px;font-family:inherit;font-weight:800;cursor:pointer">تحميل أقدم</button>':'');
+  const col={'حذف أوردر':'#B00020','تجميد أوردر (نقل للمسودات)':'#1565C0','إلغاء أوردر':'#B26A00','إضافة أوردر':'#2E7D32','خصم عمولة':'#B00020','استعادة عمولة':'#2E7D32','خصم من موظف':'#B00020'};
+  AUV.shown=arr;
+  box.innerHTML=arr.map((e,i)=>'<div onclick="auPop('+i+')" style="background:#fff;border:1px solid #E5D9C7;border-radius:10px;margin-bottom:8px;padding:9px 11px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#8B7355"><span>👤 '+chEsc(e.name||e.user)+'</span><span>'+chEsc(e.time)+'</span></div><div style="margin-top:3px"><span style="display:inline-block;background:'+(col[e.act]||'#8B6D2F')+';color:#fff;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:800">'+chEsc(e.act)+'</span> <span style="font-size:13.5px;font-weight:700">'+chEsc(e.summary)+'</span> <span style="color:#C9A96E;font-size:12px">‹ التفاصيل</span></div></div>').join('')+(AUV.more?'<button onclick="auLoad(false)" style="width:100%;padding:11px;border:1.5px solid #C9A96E;background:#FAF5EC;border-radius:8px;font-family:inherit;font-weight:800;cursor:pointer">تحميل أقدم</button>':'');
 }
 
 
@@ -2400,6 +2425,7 @@ async function loadOrders(silent, quiet){
 
   // مرحلة ٢: البيانات وصلت بنجاح — أي خطأ من هون فصاعداً هو خطأ برمجي بالمعالجة، مو خطأ اتصال
   allOrders = data.orders || [];
+  auRebase();
   window._ordersLoadedAt = Date.now();
   setConn(true);
   try{ localStorage.setItem('sg_cached_orders', JSON.stringify(allOrders)); }catch(e){ /* لو التخزين ممتلئ أو غير متاح، نتجاهل بهدوء */ }
@@ -2450,7 +2476,7 @@ async function fetchWithRetry(doFetch, maxAttempts){
 // أكشنز لازم لها جلسة صحيحة — تُرفَق هوية المستخدم الحالي تلقائياً بأي طلب منها
 const AUTH_REQUIRED_ACTIONS = ['getOrders','getDrafts','addOrder','updateOrder','deleteOrder',
   'uploadPhoto','deletePhoto','getInventory','addInventoryPurchase','saveDraft','deleteDraft','clearAllDrafts',
-  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxTodayCount','inboxMsgRange','printedList','printedMark','auditAdd','auditList','commissionCheck','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
+  'shiftInfo','shiftGet','shiftSave','inboxList','inboxGetChat','inboxSearch','inboxRefresh','inboxLink','inboxPrepWait','inboxTodayCount','inboxMsgRange','printedList','printedMark','auditAdd','auditList','commissionCheck','commissionDeduct','inboxSend','inboxSetStatus','inboxProtect','inboxDeepRead','inboxOrderChat'];
 function withAuth(params){
   if(currentUser && AUTH_REQUIRED_ACTIONS.includes(params.action)){
     return Object.assign({}, params, {authUsername: currentUser.username, authToken: currentUser.token});
@@ -2607,7 +2633,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v184<br>
+       <strong>الإصدار:</strong> v186<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2631,7 +2657,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v184 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v186 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -5022,7 +5048,7 @@ function switchTab(t){
     toast('🔒 الطباعة متاحة لصاحبة العمل فقط');
     t = 'cal';
   }
-  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',['cal','chats','add','print','drafts','employees'][i]===t));
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',['cal','chats','add','print','drafts','employees','log'][i]===t));
   document.querySelectorAll('.view').forEach(el=>el.classList.remove('on'));
   const viewEl = document.getElementById('view-'+t);
   if(viewEl) viewEl.classList.add('on');
@@ -5032,6 +5058,7 @@ function switchTab(t){
   if(t==='add'){ chAbortForAdd(); buildDelDateOptions(); }
   if(t==='chats') chOnTabOpen();
   if(t==='employees') loadEmployees();
+  if(t==='log') auOpen();
 }
 
 function buildPrintDayOptions(){
@@ -6053,6 +6080,7 @@ function renderEmployees(list){
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
         <button class="btn btn-sm btn-gold" style="width:auto" onclick="recordPaymentPrompt('${uArg}','${nArg}',${emp.balance})">💵 تسجيل دفعة</button>
+        ${emp.role==='prep'?'':`<button class="btn btn-sm btn-ghost" style="width:auto;color:#C0392B;border-color:#E3B5AE" onclick="deductPrompt('${uArg}','${nArg}',${emp.balance})">➖ خصم</button>`}
         <button class="btn btn-sm btn-ghost" style="width:auto" onclick="showCommissionHistory('${uArg}','${nArg}')">📋 كشف الحساب</button>
       </div>
     </div>`;
@@ -6144,8 +6172,8 @@ async function showCommissionHistory(username, displayName){
     const res = await apiPost({action:'getCommissionHistory', username: currentUser.username, token: currentUser.token, targetUsername: username});
     if(!res || res.error) throw new Error((res&&res.error)||'خطأ');
     const entries = (res.entries||[]).slice().reverse(); // الأحدث فوق
-    const typeLbl = {order:'✅ أوردر جديد', reversal:'↩️ عكس (حذف أوردر)', payment:'💵 دفعة مدفوعة'};
-    const typeColor = {order:'#3B6D11', reversal:'#C0392B', payment:'#1E40AF'};
+    const typeLbl = {order:'✅ أوردر جديد', reversal:'↩️ عكس (حذف/تجميد/إلغاء)', payment:'💵 دفعة مدفوعة', deduction:'➖ خصم'};
+    const typeColor = {order:'#3B6D11', reversal:'#C0392B', payment:'#1E40AF', deduction:'#C0392B'};
     const rows = entries.length ? entries.map(e=>{
       const amt = parseFloat(e.Amount)||0;
       const sign = amt>=0?'+':'';
@@ -6205,10 +6233,39 @@ async function addEmployeeSubmit(){
   btn.disabled = false; btn.textContent = '💾 إضافة الموظف';
 }
 
+// ── خصم من رصيد موظفة: مبلغ + سبب إلزامي ──
+function deductPrompt(username, displayName, currentBalance, preAmount){
+  let ov=document.getElementById('ded-ov'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='ded-ov';
+  ov.style.cssText='position:fixed;inset:0;z-index:2100;background:rgba(26,20,16,.55);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,sans-serif';
+  ov.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.3)">'+
+    '<div style="font-weight:900;font-size:16px;color:#1A1410;margin-bottom:4px">➖ خصم من '+chEsc(displayName)+'</div>'+
+    '<div style="font-size:12.5px;color:#8B7355;margin-bottom:12px">الرصيد الحالي: '+Number(currentBalance).toFixed(2)+' د.أ</div>'+
+    '<label style="font-size:12.5px;font-weight:800;color:#5A3F1E">قيمة الخصم (د.أ)</label>'+
+    '<input id="ded-amt" type="number" inputmode="decimal" step="0.25" value="'+(preAmount?Number(preAmount):'')+'" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:15px;margin:4px 0 10px">'+
+    '<label style="font-size:12.5px;font-weight:800;color:#5A3F1E">السبب (إلزامي)</label>'+
+    '<textarea id="ded-why" rows="3" placeholder="مثلاً: خطأ بتسجيل أوردر SG-2200" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D9C9A8;border-radius:8px;font-family:inherit;font-size:14px;margin-top:4px"></textarea>'+
+    '<div id="ded-err" style="color:#C0392B;font-size:12.5px;min-height:18px;margin-top:4px"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:6px"><button id="ded-ok" style="flex:1;background:#C0392B;color:#fff;border:none;border-radius:8px;padding:11px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer">تأكيد الخصم</button><button onclick="document.getElementById(\'ded-ov\').remove()" style="flex:1;background:#F0E8DA;color:#5A3F1E;border:none;border-radius:8px;padding:11px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer">إلغاء</button></div></div>';
+  document.body.appendChild(ov);
+  document.getElementById('ded-ok').onclick=async function(){
+    const amt=Math.abs(parseFloat(document.getElementById('ded-amt').value)), why=document.getElementById('ded-why').value.trim(), er=document.getElementById('ded-err');
+    if(!(amt>0)){ er.textContent='اكتبي قيمة الخصم'; return; }
+    if(!why){ er.textContent='السبب إلزامي'; return; }
+    this.disabled=true; this.textContent='جاري الحفظ...';
+    try{
+      const res=await apiPost({action:'commissionDeduct',target:username,amount:amt,reason:why});
+      if(!res||res.error) throw new Error((res&&res.error)||'خطأ');
+      ov.remove(); toast('✅ تم الخصم — الرصيد الجديد: '+Number(res.newBalance).toFixed(2)+' د.أ'); loadEmployees();
+    }catch(e){ er.textContent='❌ '+e.message; this.disabled=false; this.textContent='تأكيد الخصم'; }
+  };
+  setTimeout(()=>{ try{ document.getElementById(preAmount?'ded-why':'ded-amt').focus(); }catch(e){} },50);
+}
 async function recordPaymentPrompt(username, displayName, currentBalance){
   const amountStr = prompt('الرصيد الحالي لـ '+displayName+': '+currentBalance.toFixed(2)+' د.أ\n\nكم المبلغ المدفوع الآن؟', currentBalance>0?currentBalance.toFixed(2):'');
   if(amountStr === null) return;
   const amount = parseFloat(amountStr);
+  if(!isNaN(amount) && amount < 0){ deductPrompt(username, displayName, currentBalance, Math.abs(amount)); return; }   // رقم سالب = خصم (بيطلب السبب)
   if(isNaN(amount) || amount <= 0){ toast('❌ مبلغ غير صالح'); return; }
   if(amount > currentBalance && !confirm('⚠️ المبلغ ('+amount.toFixed(2)+' د.أ) أكبر من الرصيد المستحق ('+currentBalance.toFixed(2)+' د.أ) — رح يصير الرصيد بالسالب (سلفة). أكملي؟')) return;
   const note = prompt('ملاحظة (اختياري):') || '';
@@ -7264,6 +7321,7 @@ function loadDraft(draftId){
 
 async function deleteDraft(draftId, silent){
   try{
+    window._auCtx = silent ? 'draftload' : '';
     await writeToSheet({action:'deleteDraft', id:draftId});
     await fetchDraftsFromServer();
     renderDraftsList();
