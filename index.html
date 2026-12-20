@@ -3024,7 +3024,11 @@ function typeClass(t){
 function miniCard(o, withThumbs){
   const id = o['Order ID']||'';
   const type = o['Product Type']||'';
-  const groom=o['Groom']||''; const bride=o['Bride']||'';
+  let groom=o['Groom']||'', bride=o['Bride']||'';
+  // أسماء العريس/العروس غير مخزّنة بحقول مستقلة للمسكات وغيرها — نقرأها من نص التعليقة داخل الإضافات
+  if(!groom && !bride && type!=='Graduation'){
+    try{ const tq=parseTaliqaText(o['Additions']); if(tq){ const cl=x=>String(x||'').replace(/\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}.*$/,'').replace(/[()]/g,'').trim(); groom=cl(tq.groom); bride=cl(tq.bride); } }catch(e){}
+  }
   const rec=o['Recipient']||'', area=o['Area']||'', gov=o['Governorate']||'', model=o['Model']||'';
   const bqNote = o['Notes']?(o['Notes'].length>18?o['Notes'].slice(0,18)+'…':o['Notes']):'';
   // الاسم الرئيسي دايماً اسم شخص (مش ملاحظات): خريج / مستلمة المسكة / العروسين
