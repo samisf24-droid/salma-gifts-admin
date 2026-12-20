@@ -283,6 +283,7 @@ body.staff-view:not(.prep-view) .cal-day-block-cnt{display:none}
 .mc-thumb .mc-more{position:absolute;inset:0;background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .mc.has-thumbs{min-height:62px}
 .mc-names{white-space:normal;line-height:1.35;font-size:13.5px}
+.mc-no{font-size:10px;color:#A89480;font-weight:700;direction:ltr}
 .mc-by-in{font-size:10.5px;color:#B8A898;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
 .mc-who{font-size:11.5px;color:#6B5240;margin:0 0 4px;display:flex;gap:10px;flex-wrap:wrap;line-height:1.35}
 .mc-who span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -3026,10 +3027,10 @@ function miniCard(o, withThumbs){
   const rec=o['Recipient']||'', area=o['Area']||'', gov=o['Governorate']||'', model=o['Model']||'';
   const bqNote = o['Notes']?(o['Notes'].length>18?o['Notes'].slice(0,18)+'…':o['Notes']):'';
   // الاسم الرئيسي دايماً اسم شخص (مش ملاحظات): خريج / مستلمة المسكة / العروسين
-  const names = type==='Graduation' ? bride
-              : type==='Bouquet' ? (rec||bride||('مسكة عروس'+(bqNote?' — '+bqNote:'')))
+  const names = type==='Graduation' ? (bride||rec)
+              : type==='Bouquet' ? ([bride,groom].filter(Boolean).join(' ❤️ ')||rec||('مسكة عروس'+(bqNote?' — '+bqNote:'')))
               : type==='MahrBox' ? ((groom||bride) ? [bride,groom].filter(Boolean).join(' ❤️ ') : (rec||'صندوق مهر'))
-              : [bride,groom].filter(Boolean).join(' ❤️ ');
+              : ([bride,groom].filter(Boolean).join(' ❤️ ')||rec);
   const status = normStatus(o);
   const st = STATUSES[status]||STATUSES.New;
   const grandTotal = amountToCollect(o);
@@ -3040,10 +3041,10 @@ function miniCard(o, withThumbs){
   const createdBy = o['CreatedBy']||'';
   const byTag = createdBy ? `<span class="mc-by">👤 ${createdBy}</span>` : '';
   // ٤ أسطر: ١) الأسماء ٢) المستلم (صغير) + المحافظة ٣) النوع + الموديل المختصر ٤) الحالة + الموظفة
-  const showRec = rec && rec!==names && rec!==bride && rec!==groom;
+  const showRec = !!rec && !!(bride||groom); // في أسماء: المستلم تحتها دايماً. ما في أسماء: المستلم هو الاسم العريض والمحافظة بس تحته
   const shortModel = String(model||'').split(/\s[–—-]\s|:|\n|،/)[0].replace(/[\s+]*اليد.*$/,'').replace(/[\s+]+$/,'').trim();
   const mdl = shortModel.length>24 ? shortModel.slice(0,24).trim()+'…' : shortModel;
-  const whoHtml = (showRec||gov) ? `<div class="mc-who">${showRec?`<span>${rec}</span>`:''}${gov?`<span>📍 ${gov}</span>`:''}</div>` : '';
+  const whoHtml = (showRec||gov) ? `<div class="mc-who">${showRec?`<span>👤 ${rec}</span>`:''}${gov?`<span>📍 ${gov}</span>`:''}</div>` : '';
   const modelHtml = '';
   // للموظفات (إدخال/تجهيز): صور الأوردر مكان السعر — 2 على الموبايل و3 على الشاشات الواسعة، والباقي من تفاصيل الأوردر
   let thumbs='', hasT=false;
@@ -3068,6 +3069,8 @@ function miniCard(o, withThumbs){
     <div class="mc-row mc-row2"${ml}>
       <span class="mc-st ${st.cls}">${st.lbl}</span>
       ${createdBy?`<span class="mc-by-in">👤 ${createdBy}</span>`:''}
+      <span class="mc-no">#${isNaN(sgOrderNo(o))?id:sgOrderNo(o)}</span>
+      <span class="mc-price">${grandTotal}د.أ${paidMark}</span>
     </div>
     ${thumbs}
     ${sgDotOn()?'<span class="mc-dot" title="غير مطبوع"></span>':''}
