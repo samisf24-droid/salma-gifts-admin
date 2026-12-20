@@ -275,6 +275,8 @@ body.staff-view:not(.prep-view) .cal-day-block-cnt{display:none}
 .mc-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .mc-type{font-size:10px;font-weight:700;color:#6B5240;background:#F0E8DC;border-radius:4px;padding:2px 6px}
 .mc-price{font-size:11px;font-weight:900;color:#8A6030;margin-right:auto}
+.mc-dot{display:none;position:absolute;top:5px;left:5px;width:7px;height:7px;border-radius:50%;background:#E53935;box-shadow:0 0 0 1.5px #fff;pointer-events:none}
+.mc.unp .mc-dot{display:block}
 .mc-thumbs{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;gap:5px;direction:ltr}
 .mc-thumb{position:relative;width:46px;height:46px;border-radius:7px;overflow:hidden;border:1.5px solid rgba(0,0,0,.08);background:#EEE;flex:none}
 .mc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1223,7 +1225,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v182</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v183</span>
   </div>
 </div>
 <div class="tabs">
@@ -2501,7 +2503,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v182<br>
+       <strong>الإصدار:</strong> v183<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2525,7 +2527,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v182 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v183 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -2559,6 +2561,7 @@ function checkUnparsedDates(){
 
 
 function renderCal(){
+  try{ sgPullThrottled(); }catch(e){}
   const today = new Date(); today.setHours(0,0,0,0);
 
   // تسمية الفترة المعروضة
@@ -2743,7 +2746,7 @@ function miniCard(o, withThumbs){
       hasT=true;
     }
   }
-  return `<div class="mc ${st.cls} ${tc} ${sel?'selected':''} ${hasT?'has-thumbs':''}" id="mc-${id}" onclick="handleMC('${id}')">
+  return `<div class="mc ${st.cls} ${tc} ${sel?'selected':''} ${hasT?'has-thumbs':''} ${sgIsUnp(o,status)?'unp':''}" id="mc-${id}" onclick="handleMC('${id}')">
     <div class="mc-names" ${hasT?'style="margin-left:'+((window.innerWidth>=700?3:2)*51+4)+'px"':''}>${names||id}</div>
     <div class="mc-row" ${hasT?'style="margin-left:'+((window.innerWidth>=700?3:2)*51+4)+'px"':''}>
       <span class="mc-type ${tc}">${typeAr}</span>
@@ -2752,6 +2755,7 @@ function miniCard(o, withThumbs){
     </div>
     ${byTag}
     ${thumbs}
+    ${sgDotOn()?'<span class="mc-dot" title="غير مطبوع"></span>':''}
   </div>`;
 }
 
@@ -5587,6 +5591,17 @@ async function sgRetryImgs(){
 
 // ═══ سجل الأوردرات المطبوعة (كاردات) — على هذا الجهاز ═══
 const SG_PRINTED_KEY='sg_card_printed';
+function sgDotOn(){ return !!currentUser && (currentUser.role==='owner'||currentUser.role==='prep'); }
+function sgIsUnp(o,status){ return sgDotOn() && (status==='New'||status==='Preparing') && !sgPrintedMap()[o['Order ID']]; }
+function sgSyncDots(){
+  if(!sgDotOn()) return;
+  try{
+    const m=sgPrintedMap(), byId={}; (allOrders||[]).forEach(o=>{ byId[o['Order ID']]=o; });
+    document.querySelectorAll('.mc[id^="mc-"]').forEach(el=>{ const o=byId[el.id.slice(3)]; if(!o) return; const st=normStatus(o); el.classList.toggle('unp',(st==='New'||st==='Preparing')&&!m[o['Order ID']]); });
+  }catch(e){}
+}
+let SG_PULL_AT=0;
+function sgPullThrottled(){ if(!sgDotOn()||Date.now()-SG_PULL_AT<60000) return; SG_PULL_AT=Date.now(); sgPrintedPull(); }
 function sgPrintedMap(){ try{ return JSON.parse(localStorage.getItem(SG_PRINTED_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function sgSavePrinted(m){ try{ localStorage.setItem(SG_PRINTED_KEY,JSON.stringify(m)); }catch(e){} }
 // ── مزامنة سجل المطبوع مع السيرفر (مشترك بين كل الأجهزة والمتصفحات) ──
@@ -5650,7 +5665,15 @@ function sgMatchedForInfo(){
   });
 }
 function sgFmtNo(n){ return 'SG-'+String(n).padStart(4,'0'); }
+// غير المطبوع: لو المستخدم محدد أيام = كل أوردر غير مطبوع ضمنها (حتى لو رقمه أقدم من آخر مطبوع، مثل أوردر انتقل ليوم ثاني)؛ بدون تحديد أيام نبقى على قاعدة «بعد آخر مطبوع» حتى ما يطلع الأرشيف القديم
+function sgUnpOrders(matched,m){
+  const hasDays=document.querySelectorAll('input[name="print-day"]:checked').length>0;
+  const pn=matched.filter(o=>m[o['Order ID']]).map(sgOrderNo);
+  const last=pn.length?Math.max.apply(null,pn):null;
+  return matched.filter(o=>!m[o['Order ID']] && (hasDays || last===null || sgOrderNo(o)>last));
+}
 function sgRefreshFromInfo(){
+  sgSyncDots();
   const box=document.getElementById('print-from-info'); if(!box) return;
   const txt=id=>{ const e=document.getElementById(id); return e?e.textContent.trim():''; };
   const dayTxt=txt('ms-days-summary'), typeTxt=txt('ms-type-summary');
@@ -5667,13 +5690,14 @@ function sgRefreshFromInfo(){
   } else {
     h+='🖨️ آخر مطبوع: <span style="color:#8B7355">لا يوجد بعد</span><br>';
   }
-  const un=matched.filter(o=>!m[o['Order ID']] && (last===null || sgOrderNo(o)>last)).map(sgOrderNo).sort((x,y)=>x-y);
+  const un=sgUnpOrders(matched,m).map(sgOrderNo).sort((x,y)=>x-y);
   if(un.length) h+='⏳ غير مطبوع: <b>'+un.length+'</b> أوردر <span style="color:#8B7355;font-size:12px">('+sgFmtNo(un[0])+(un.length>1?' ← '+sgFmtNo(un[un.length-1]):'')+')</span>';
   else h+='✅ لا يوجد غير مطبوع';
   box.innerHTML=h;
 }
 function sgRangeDirty(){
   window._sgRange=null;
+  try{ document.getElementById('print-from-no').dataset.auto=''; document.getElementById('print-to-no').dataset.auto=''; }catch(e){}
   const st=document.getElementById('print-range-status'); if(st) st.textContent='';
 }
 function sgSetRangeStatus(txt,ok){
@@ -5685,12 +5709,11 @@ function sgApplyRange(){
   let from=String(f.value).trim()!==''?parseInt(f.value,10):null, to=String(t.value).trim()!==''?parseInt(t.value,10):null, unp=!!c.checked;
   if(from===null && to===null && !unp){ window._sgRange=null; sgSetRangeStatus('ℹ️ بدون تحديد — بتنطبع كل أوردرات الاختيارات',false); return; }
   const matched=sgMatchedForInfo(), m=sgPrintedMap();
-  if(unp && from===null){
-    const pn=matched.filter(o=>m[o['Order ID']]).map(sgOrderNo);
-    const last=pn.length?Math.max.apply(null,pn):null;
-    const un=matched.filter(o=>!m[o['Order ID']] && (last===null || sgOrderNo(o)>last)).map(sgOrderNo).sort((x,y)=>x-y);
-    if(!un.length){ window._sgRange=null; sgSetRangeStatus('ℹ️ لا يوجد أوردرات غير مطبوعة ضمن اختياراتك',false); return; }
-    from=un[0]; f.value=from; to=un[un.length-1]; t.value=to;
+  const autoFill=(f.dataset.auto==='1'||t.dataset.auto==='1')||(from===null&&to===null);
+  if(unp && autoFill){   // الحدود تنحسب من جديد كل مرة (ما تبقى قديمة من آخر طباعة)
+    const un=sgUnpOrders(matched,m).map(sgOrderNo).sort((x,y)=>x-y);
+    if(!un.length){ window._sgRange=null; f.value=''; t.value=''; sgSetRangeStatus('ℹ️ لا يوجد أوردرات غير مطبوعة ضمن اختياراتك',false); return; }
+    from=un[0]; f.value=from; to=un[un.length-1]; t.value=to; f.dataset.auto='1'; t.dataset.auto='1';
   }
   const cnt=matched.filter(o=>{ const n=sgOrderNo(o); return (from===null||n>=from)&&(to===null||n<=to)&&!(unp&&m[o['Order ID']]); }).length;
   if(!cnt){ window._sgRange=null; sgSetRangeStatus('ℹ️ لا يوجد أوردرات ضمن هالرقم والاختيارات',false); return; }
@@ -5706,7 +5729,7 @@ function sgMarkAllShownPrinted(){
 function sgClearPrinted(){ sgPushPrinted(Object.keys(sgPrintedMap()),'remove'); sgSavePrinted({}); sgRefreshFromInfo(); toast('🧹 صُفّر سجل الطباعة'); }
 (function(){ const _init=()=>{
   const det=document.getElementById('print-from-det'); if(det) det.addEventListener('toggle',()=>{ if(det.open) sgRefreshFromInfo(); });
-  const vp=document.getElementById('view-print'); if(vp) vp.addEventListener('change',()=>{ const d=document.getElementById('print-from-det'); if(d&&d.open) sgRefreshFromInfo(); });
+  const vp=document.getElementById('view-print'); if(vp) vp.addEventListener('change',()=>{ try{ const c=document.getElementById('print-unp-chk'); if(c&&c.checked&&document.getElementById('print-from-no').dataset.auto==='1') sgApplyRange(); }catch(e){}  const d=document.getElementById('print-from-det'); if(d&&d.open) sgRefreshFromInfo(); });
 }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',_init); else _init(); })();
 
 // كلاس اللون حسب نوع الطلب — يميّز الكارد بلمحة عند الطباعة
