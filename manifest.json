@@ -1,0 +1,14 @@
+{
+  "name": "هدايا سلمى — الإدارة",
+  "short_name": "هدايا سلمى",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#1A1410",
+  "theme_color": "#1A1410",
+  "icons": [
+    {"src": "logo.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}
+  ]
+}
