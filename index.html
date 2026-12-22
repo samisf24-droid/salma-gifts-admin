@@ -165,6 +165,15 @@ body{font-family:'Tajawal',sans-serif;background:#F5F0E8;color:#1A1410;direction
 /* BULK BAR */
 .bulk-bar{background:var(--dark);border-radius:var(--r);padding:10px 14px;margin-bottom:10px;display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .bulk-bar.show{display:flex}
+.bulk-bar{position:fixed;left:0;right:0;bottom:0;z-index:350;margin:0;border-radius:16px 16px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(0,0,0,.28)}
+body.sel-mode{padding-bottom:96px}
+body.sel-mode .mc{padding-bottom:30px}
+body.sel-mode .mc::after{content:'';position:absolute;left:12px;bottom:8px;width:22px;height:22px;border-radius:50%;border:2px solid #C9B79A;background:#fff;box-sizing:border-box}
+body.sel-mode .mc.selected::after{content:'✓';display:flex;align-items:center;justify-content:center;background:#C9A96E;border-color:#C9A96E;color:#1A1410;font-size:14px;font-weight:900}
+.mc.selected{border:2px solid var(--gold)}
+.sg-undo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3400;max-width:520px;margin:auto;background:#2C2218;color:#F3E8D8;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:Tajawal,sans-serif;font-size:14px;direction:rtl}
+.sg-undo span{flex:1}
+.sg-undo button{min-height:40px;padding:0 16px;border-radius:10px;border:none;background:#C9A96E;color:#1A1410;font-family:Tajawal,sans-serif;font-weight:900;font-size:14px;cursor:pointer}
 .bulk-info{font-size:13px;font-weight:700;color:var(--gold)}
 .bulk-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulk-sel{background:#2C2218;border:1px solid var(--gold-l);border-radius:8px;padding:7px 10px;font-family:'Tajawal',sans-serif;font-size:12px;font-weight:700;color:var(--gold-l);min-width:170px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C9A96E' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 8px center;padding-left:26px}
@@ -328,6 +337,15 @@ body.staff-view:not(.prep-view) .cal-day-block-cnt{display:none}
 .panel-hdr{flex:0 0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E5D9C7;position:sticky;top:0;background:#FFFFFF;z-index:10}
 .panel-ttl{font-size:16px;font-weight:800;color:#1A1410}
 .panel-close{background:#F5EDE0;border:none;border-radius:50%;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#6B5240;flex:0 0 auto}
+.sgq-bg{position:fixed;inset:0;z-index:3500;background:rgba(20,14,8,.55);display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Tajawal,sans-serif}
+.sgq{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px rgba(0,0,0,.25);color:#1A1410}
+.sgq h4{margin:0 0 6px;font-size:17px;font-weight:900}
+.sgq p{margin:0 0 14px;font-size:14px;line-height:1.7;color:#4A3A2A;white-space:pre-line}
+.sgq button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:12px;font-family:Tajawal,sans-serif;font-size:15px;font-weight:800;cursor:pointer;border:1.5px solid #E0D2B4;background:#FAF5EC;color:#4A3A2A}
+.sgq button.k-red{background:#FFF0F0;border-color:#FFCDD2;color:#B00020}
+.sgq button.k-blue{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.sgq button.k-gold{background:#C9A96E;border-color:#C9A96E;color:#1A1410}
+.sgq button.k-ghost{background:#fff;color:#8B7355}
 .panel-close svg{display:block;width:16px;height:16px}
 #panel-chat-handle:empty + #panel-chat-copy{display:none!important}
 .panel-body{padding:16px 20px 24px;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch}
@@ -359,8 +377,10 @@ body.staff-view:not(.prep-view) .cal-day-block-cnt{display:none}
 /* ── EDIT PANEL ── */
 .edit-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:450;display:none;align-items:flex-end;justify-content:center}
 .edit-bg.open{display:flex}
-.edit-panel{background:#FFFFFF;border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:88vh;overflow-y:auto;padding:20px;border-top:2px solid #C9A96E;box-shadow:0 -4px 24px rgba(60,30,10,.12)}
-.edit-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.edit-panel{background:#FFFFFF;border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;padding:0;border-top:2px solid #C9A96E;box-shadow:0 -4px 24px rgba(60,30,10,.12)}
+.edit-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:0;padding:12px 20px;border-bottom:1px solid #E5D9C7;flex:0 0 auto}
+#edit-body{overflow-y:auto;flex:1 1 auto;min-height:0;padding:16px 20px 0;-webkit-overflow-scrolling:touch}
+#edit-body .btn-row{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));margin-top:10px;border-top:1px solid #EDE0CC;z-index:5}
 
 /* ── PRINT MODAL ── */
 
@@ -1244,7 +1264,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:11px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v193</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;cursor:pointer">v194</span>
   </div>
 </div>
 <div class="tabs">
@@ -1906,7 +1926,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
   <div class="edit-panel">
     <div class="edit-hdr">
       <div style="font-size:16px;font-weight:900;color:var(--dark)" id="edit-ttl">تعديل الأوردر</div>
-      <button style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)" onclick="closeEdit()">✕</button>
+      <button class="panel-close" onclick="tryCloseEdit()" aria-label="إغلاق"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
     </div>
     <div id="edit-body"></div>
   </div>
@@ -1929,7 +1949,8 @@ body.ch-in-detail #sticky-hdr-wrap{position:static}
 <!-- قائمة النقاط الثلاث لكل يوم -->
 <div id="day-menu-popover" style="display:none;position:fixed;z-index:960;background:#FFFFFF;border:1.5px solid #E5D9C7;border-radius:10px;box-shadow:0 8px 24px rgba(60,30,10,.18);min-width:220px;max-height:70vh;overflow-y:auto">
   <button onclick="dayMenuAction('print')" style="display:block;width:100%;text-align:right;background:none;border:none;padding:12px 16px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700;color:#1A1410;cursor:pointer">🖨️ طباعة كل طلبات هذا اليوم</button>
-  <button onclick="dayMenuAction('status')" style="display:block;width:100%;text-align:right;background:none;border:none;padding:12px 16px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700;color:#1A1410;cursor:pointer;border-top:1px solid #F0E8DC">🔄 تغيير حالة الكل</button>
+  <button onclick="dayMenuAction('select')" style="display:block;width:100%;text-align:right;background:none;border:none;padding:12px 16px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700;color:#1A1410;cursor:pointer;border-top:1px solid #F0E8DC">☑️ تحديد طلبات</button>
+  <button onclick="dayMenuAction('status')" style="display:block;width:100%;text-align:right;background:none;border:none;padding:12px 16px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:700;color:#1A1410;cursor:pointer;border-top:1px solid #F0E8DC">🔄 تغيير حالة كل طلبات اليوم</button>
   <div style="padding:8px 16px 4px;font-size:10px;font-weight:800;color:#8B7355;border-top:1px solid #F0E8DC;text-transform:uppercase">فلترة حسب النوع (اختيار متعدد)</div>
   <div id="day-menu-types"></div>
 </div>
@@ -1992,6 +2013,7 @@ let cachedEmployees = [];
 let weekOffset = 0;
 let filterStatus = 'all';
 let selectedIds = new Set();
+let selMode = false;
 
 // ── تسجيل الدخول والجلسة ──
 let currentUser = null; // {username, token, role, displayName, commissionRate}
@@ -2820,7 +2842,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:8px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v193<br>
+       <strong>الإصدار:</strong> v194<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2844,7 +2866,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v193 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v194 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -3110,7 +3132,7 @@ function setFilter(el,val){
 
 // ── MINI CARD CLICK ──
 function handleMC(id){
-  if(selectedIds.size>0){ toggleSel(id); }
+  if(selMode||selectedIds.size>0){ toggleSel(id); }
   else { openPanel(id); }
 }
 
@@ -3134,7 +3156,9 @@ document.addEventListener('touchstart', e=>{
 document.addEventListener('touchend', ()=>clearTimeout(pressT));
 document.addEventListener('touchmove', ()=>clearTimeout(pressT),{passive:true});
 
+function enterSelMode(){ selMode=true; updateBulkBar(); toast('☑️ اضغطي على الأوردرات اللي بدك تحدديها'); }
 function toggleSel(id){
+  selMode=true;
   if(selectedIds.has(id)){
     selectedIds.delete(id);
     const el=document.getElementById('mc-'+id);
@@ -3149,11 +3173,14 @@ function toggleSel(id){
 
 function updateBulkBar(){
   const bar=document.getElementById('bulk-bar');
-  bar.classList.toggle('show', selectedIds.size>0);
+  if(selectedIds.size===0 && !selMode){ /* خارج وضع التحديد */ }
+  bar.classList.toggle('show', selMode||selectedIds.size>0);
+  document.body.classList.toggle('sel-mode', selMode||selectedIds.size>0);
   document.getElementById('bulk-cnt').textContent=selectedIds.size;
 }
 
 function clearSel(){
+  selMode=false;
   selectedIds.clear();
   document.querySelectorAll('.mc.selected').forEach(el=>el.classList.remove('selected'));
   updateBulkBar();
@@ -3178,10 +3205,24 @@ async function bulkWrite(ids, payloadFor, label){
   await Promise.all([worker(),worker(),worker(),worker()]);
   return {ok:ok, failed:failed};
 }
+// شريط «تراجع» بعد أي تغيير حالة: ينعرض ~12 ثانية
+function sgUndoBar(text, undoFn, ms){
+  const old=document.getElementById('sg-undo'); if(old) old.remove();
+  const el=document.createElement('div'); el.id='sg-undo'; el.className='sg-undo';
+  el.innerHTML='<span></span><button type="button">↩ تراجع</button>'; el.querySelector('span').textContent=text;
+  let t=setTimeout(()=>el.remove(), ms||12000);
+  el.querySelector('button').onclick=async()=>{ clearTimeout(t); el.remove(); try{ await undoFn(); }catch(e){ toast('❌ تعذّر التراجع: '+e.message); } };
+  document.body.appendChild(el);
+}
 async function applyBulk(){
   const status=document.getElementById('bulk-st').value;
   if(!status){toast('❌ اختاري الحالة');return;}
   const ids=[...selectedIds];
+  if(!ids.length){ toast('❌ ما حدّدتي أي أوردر'); return; }
+  const stLabel=(document.getElementById('bulk-st').selectedOptions[0]||{}).textContent||status;
+  const prev={}; ids.forEach(id=>{ const o=allOrders.find(x=>x['Order ID']===id); if(o) prev[id]={Status:o['Status']||'New',ShippedAt:o['ShippedAt']||''}; });
+  const go=await sgAsk({title:'تغيير حالة '+ids.length+' أوردر؟', body:'كل الأوردرات المحددة رح تصير: «'+stLabel+'».\nبتقدري تتراجعي بعدها مباشرة.', buttons:[{l:'✅ تطبيق على '+ids.length+' أوردر',v:'go',k:'gold'},{l:'رجوع',v:null,k:'ghost'}]});
+  if(go!=='go') return;
   const payload=statusPayload(status);
   window._auBulk={buf:[]}; window._auBatch=ids.length>1?('b'+Date.now()+Math.floor(Math.random()*1000)):'';
   let res; try{ res=await bulkWrite(ids,()=>payload,'جاري تحديث الأوردرات'); } finally { window._auBatch=''; const _b=window._auBulk; window._auBulk=null; auBulkFlush(_b?_b.buf:[]); }
@@ -3189,6 +3230,15 @@ async function applyBulk(){
   refreshLocal();
   if(res.failed.length) showFullscreenError('نجح '+res.ok+' — فشل: '+res.failed.join(', '));
   else showFullscreenSuccess('تم تحديث '+res.ok+' أوردر ✅');
+  if(res.ok){
+    const okIds=ids.filter(id=>res.failed.indexOf(id)<0);
+    sgUndoBar('تغيّرت حالة '+res.ok+' أوردر إلى «'+stLabel+'»', async()=>{
+      window._auBulk={buf:[]}; window._auBatch=okIds.length>1?('b'+Date.now()+Math.floor(Math.random()*1000)):'';
+      let r2; try{ r2=await bulkWrite(okIds,id=>prev[id],'جاري التراجع'); } finally { window._auBatch=''; const _b=window._auBulk; window._auBulk=null; auBulkFlush(_b?_b.buf:[]); }
+      refreshLocal();
+      if(r2.failed.length) showFullscreenError('رجع '+r2.ok+' — فشل: '+r2.failed.join(', ')); else showFullscreenSuccess('تم التراجع ✅');
+    }, 15000);
+  }
 }
 
 // ── STATS ──
@@ -3755,38 +3805,45 @@ async function freezeOrderToDraft(id, o){
   }
 }
 
-function confirmDelete(id){
+
+// نافذة سؤال داخلية (بديل confirm الأبيض): ترجع القيمة المختارة أو null
+function sgAsk(o){
+  return new Promise(res=>{
+    const old=document.getElementById('sgq'); if(old) old.remove();
+    const ov=document.createElement('div'); ov.id='sgq'; ov.className='sgq-bg';
+    const done=v=>{ ov.remove(); res(v); };
+    ov.onclick=e=>{ if(e.target===ov) done(null); };
+    const box=document.createElement('div'); box.className='sgq';
+    box.innerHTML='<h4></h4><p></p>';
+    box.querySelector('h4').textContent=o.title||''; box.querySelector('p').textContent=o.body||'';
+    (o.buttons||[]).forEach(b=>{ const x=document.createElement('button'); x.type='button'; x.className='k-'+(b.k||'ghost'); x.textContent=b.l; x.onclick=()=>done(b.v===undefined?null:b.v); box.appendChild(x); });
+    ov.appendChild(box); document.body.appendChild(ov);
+  });
+}
+
+async function confirmDelete(id){
   const o = allOrders.find(o=>o['Order ID']===id);
+  if(!o) return;
   if(!canEditOrder(o)){ toast('🔒 الحذف مسموح فقط لصاحب الأوردر الأصلي'); return; }
-  const type = o ? o['Product Type']||'' : '';
-  const name = o ? (type==='Graduation' ? o['Bride'] : [o['Bride'],o['Groom']].filter(Boolean).join(' & ')) : id;
-  const confirmed = window.confirm('حذف الأوردر ' + id + '\n' + name + '\n\nاختر طريقة الحذف في النافذة التالية.');
-  if(confirmed) deleteOrder(id);
+  const v = await sgAsk({
+    title:'شو بدك تعملي بهالأوردر؟',
+    body: id+' — '+getOrderNames(o)+'\n\nبالحالتين بيختفي من التقويم، وبتنخصم عمولته من الموظفة اللي ثبّتته.\n🧊 التجميد: بتلاقيه بتاب المسودات وبتقدري ترجّعيه.\n🗑️ الحذف النهائي: بيضيع رقمه، والسجل بيحتفظ بنسخة منه.',
+    buttons:[{l:'🧊 تجميد (نقل للمسودات)',v:'freeze',k:'blue'},{l:'🗑️ حذف نهائي',v:'delete',k:'red'},{l:'رجوع بدون تغيير',v:null,k:'ghost'}]
+  });
+  if(v==='freeze') freezeOrderToDraft(id, o);
+  else if(v==='delete') deleteOrder(id);
 }
 
 async function deleteOrder(id){
   const o = allOrders.find(o=>o['Order ID']===id);
-  const choice = window.confirm(
-    'كيف ترغبين بحذف الأوردر ' + id + '؟\n\n' +
-    'موافق (OK) = حذف نهائي\n' +
-    'إلغاء (Cancel) = وضع الأوردر كـ "ملغي" فقط'
-  );
   if(!o) return;
   const idx=allOrders.indexOf(o);
   closePanel();
-  if(choice){
-    allOrders.splice(idx,1);
-    refreshLocal();
-    toast('✅ تم حذف الطلب');
-    try{ await writeToSheet({action:'deleteOrder', id}); }
-    catch(e){ allOrders.splice(Math.min(idx,allOrders.length),0,o); refreshLocal(); showFullscreenError('فشل الحذف ❌ رجع الأوردر\n'+e.message); }
-  } else {
-    const r=localPatch(id,{Status:'Cancelled'});
-    refreshLocal();
-    toast('✅ تم إلغاء الطلب');
-    try{ await writeToSheet({action:'updateOrder', id, data:JSON.stringify({Status:'Cancelled'})}); }
-    catch(e){ localUndo(r); refreshLocal(); showFullscreenError('فشل الإلغاء ❌ رجع الأوردر\n'+e.message); }
-  }
+  allOrders.splice(idx,1);
+  refreshLocal();
+  toast('✅ تم حذف الطلب');
+  try{ await writeToSheet({action:'deleteOrder', id}); }
+  catch(e){ allOrders.splice(Math.min(idx,allOrders.length),0,o); refreshLocal(); showFullscreenError('فشل الحذف ❌ رجع الأوردر\n'+e.message); }
 }
 function closePanel(){ document.getElementById('panel').classList.remove('open'); }
 document.getElementById('panel').addEventListener('click',function(e){if(e.target===this)closePanel();});
@@ -3832,13 +3889,13 @@ async function changeStatus(id,status){
 
 // ── EDIT PANEL ──
 // تبديل نوع المنتج بمنتصف التعديل — يعيد بناء الفورم بالكامل ليطابق الحقول الصحيحة للنوع الجديد
-function handleEditTypeSwitch(id, newType){
-  if(!confirm('تغيير نوع المنتج بيعيد بناء الفورم وبيمسح أي تعديلات غير محفوظة بالحقول الأخرى. متأكدة؟')){
-    // إرجاع القائمة لقيمتها الأصلية
-    openEdit(id);
-    return;
-  }
-  openEdit(id, newType);
+async function handleEditTypeSwitch(id, newType){
+  const sel=document.getElementById('e-type');
+  const prevType=window._editType||'';
+  if(!editDirty()){ openEdit(id, newType); return; }
+  const v=await sgAsk({title:'تغيير نوع المنتج؟', body:'بيعيد بناء الفورم وبيمسح التعديلات اللي كتبتيها وما حفظتيها.', buttons:[{l:'تغيير النوع (وإعادة الفورم)',v:'go',k:'gold'},{l:'ضلّي على النوع الحالي',v:null,k:'ghost'}]});
+  if(v==='go') openEdit(id, newType);
+  else if(sel) sel.value=prevType;   // بس بنرجّع القائمة لقيمتها — ما بنلمس باقي الحقول
 }
 
 // يفكّك نص التعليقة المخزّن لحقوله الأصلية (عريس، عروس، تاريخ، ملاحظات)
@@ -3930,7 +3987,7 @@ function removeQassasatFromEdit(){
 }
 
 // يبني نص التعليقة من الحقول ويحدّث حقل الإضافات (بدون لمس باقي الإضافات)
-function applyTaliqaEdit(){
+function applyTaliqaEdit(silent){
   const g = document.getElementById('e-t-groom').value.trim();
   const b = document.getElementById('e-t-bride').value.trim();
   const dRaw = document.getElementById('e-t-date').value;
@@ -3956,7 +4013,7 @@ function applyTaliqaEdit(){
     if(priceEl) priceEl.value = (parseFloat(priceEl.value)||0) + taliqaPrice;
   }
 
-  toast(hadTaliqaBefore ? '✅ تحدّثت التعليقة — اضغطي "حفظ التعديل" للحفظ' : ('✅ أُضيفت التعليقة (+'+taliqaPrice+' د.أ) — اضغطي "حفظ التعديل" للحفظ'));
+  if(!silent) toast(hadTaliqaBefore ? '✅ تحدّثت التعليقة — اضغطي "حفظ التعديل" للحفظ' : ('✅ أُضيفت التعليقة (+'+taliqaPrice+' د.أ) — اضغطي "حفظ التعديل" للحفظ'));
 }
 
 // يحذف التعليقة من حقل الإضافات مع الحفاظ على باقي الإضافات
@@ -4073,12 +4130,25 @@ function openEdit(id, overrideType){
     </div>
 
     <div class="btn-row">
-      <button class="btn btn-ghost" onclick="closeEdit()">إلغاء</button>
+      <button class="btn btn-ghost" onclick="tryCloseEdit()">إلغاء</button>
       <button class="btn btn-gold" id="edit-save-btn" onclick="applyEdit('${id}')">💾 حفظ التعديل</button>
     </div>`;
 
   renderEditPhotosGrid(id);
+  window._editId=id; window._editType=type;
   document.getElementById('edit-panel').classList.add('open');
+  try{ document.getElementById('edit-body').scrollTop=0; }catch(e){}
+  window._editSnap=editSnap();
+}
+// لقطة لقيم الفورم (للتنبيه إذا في تعديل مش محفوظ)
+function editSnap(){
+  try{ return JSON.stringify([...document.querySelectorAll('#edit-body input,#edit-body select,#edit-body textarea')].filter(e=>e.type!=='file').map(e=>[e.id,e.type==='checkbox'||e.type==='radio'?e.checked:e.value])); }catch(e){ return ''; }
+}
+function editDirty(){ return window._editSnap!==undefined && editSnap()!==window._editSnap; }
+async function tryCloseEdit(){
+  if(!editDirty()){ closeEdit(); return; }
+  const v=await sgAsk({title:'في تعديلات مش محفوظة', body:'إذا سكّرتي هلأ بتضيع التعديلات اللي كتبتيها.', buttons:[{l:'💾 حفظ التعديل',v:'save',k:'gold'},{l:'تجاهل التعديلات وإغلاق',v:'drop',k:'red'},{l:'رجوع للتعديل',v:null,k:'ghost'}]});
+  if(v==='save') applyEdit(window._editId); else if(v==='drop') closeEdit();
 }
 
 function renderEditPhotosGrid(id){
@@ -4129,7 +4199,23 @@ function toInputDate(str){
   return str;
 }
 
+// حفظ التعديل بياخد تعديلات التعليقة تلقائياً (بدون ضغطة «تحديث التعليقة» منفصلة)
+function autoApplyTaliqa(){
+  try{
+    const gEl=document.getElementById('e-t-groom'); if(!gEl) return;
+    const g=gEl.value.trim(), b=(document.getElementById('e-t-bride')||{value:''}).value.trim();
+    if(!g && !b) return;
+    const dRaw=(document.getElementById('e-t-date')||{value:''}).value, n=(document.getElementById('e-t-notes')||{value:''}).value.trim();
+    const dateStr=dRaw?fmtFull(new Date(dRaw+'T00:00:00')):'';
+    const cur=String((document.getElementById('e-add')||{value:''}).value||'');
+    const nz=x=>String(x||'').split('/').map(p=>String(parseInt(p,10)||p)).join('/');
+    const tq=parseTaliqaText(cur);
+    if(tq && tq.groom===g && tq.bride===b && nz(tq.date)===nz(dateStr) && String(tq.notes||'')===n) return;   // ما تغيّر شي
+    applyTaliqaEdit(true);
+  }catch(e){ console.warn('autoApplyTaliqa',e); }
+}
 async function applyEdit(id){
+  autoApplyTaliqa();
   const deldateRaw=document.getElementById('e-deldate').value;
   if(!deldateRaw){toast('❌ تاريخ التسليم إجباري');return;}
   // Check duplicate phone (exclude current order)
@@ -4269,7 +4355,7 @@ async function applyReschedule(id){
 }
 
 function closeEdit(){ document.getElementById('edit-panel').classList.remove('open'); }
-document.getElementById('edit-panel').addEventListener('click',function(e){if(e.target===this)closeEdit();});
+document.getElementById('edit-panel').addEventListener('click',function(e){if(e.target===this)tryCloseEdit();});
 
 // ── FORM ──
 // شبكة تواريخ التسليم: من أمس ولغاية ٥ أيام قادمة (٧ أيام إجمالاً) — نفس نطاق عرض التقويم بالموبايل
@@ -5216,6 +5302,7 @@ async function saveOrder(){
   try{
     const res=await writeToSheet({action:'addOrder',data:JSON.stringify(data),inventoryDeductions:JSON.stringify(invDeductions),clientReqId});
     const newId = res.id;
+    if(window._resumeDraftId){ const _rd=window._resumeDraftId; window._resumeDraftId=null; try{ deleteDraft(_rd, true); }catch(e){} }
     const _fromChat = !!CH.ctx;
     if(_fromChat) chOnOrderSaved(newId);
 
@@ -5243,6 +5330,7 @@ async function saveOrder(){
 }
 
 function clearForm(){
+  window._resumeDraftId = null;
   lastFType = ''; // يسمح لأول toggleFields بعد المسح أن تمسح كل شيء بنظافة
   // الرجوع الكامل لشاشة اختيار النوع والتاريخ — بداية جديدة نظيفة
   const step1 = document.getElementById('add-step1');
@@ -5294,8 +5382,8 @@ function clearForm(){
 
 // ── TABS ──
 function switchTab(t){
-  if(t==='print' && !(currentUser && currentUser.role==='owner')){
-    toast('🔒 الطباعة متاحة لصاحبة العمل فقط');
+  if(t==='print' && !(currentUser && (currentUser.role==='owner'||currentUser.role==='prep'))){
+    toast('🔒 الطباعة متاحة لصاحبة العمل ولمسؤول التجهيز فقط');
     t = 'cal';
   }
   document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',['cal','chats','add','print','drafts','employees','log'][i]===t));
@@ -6384,7 +6472,7 @@ async function openEmployeeFullEdit(username){
     </div>
     <div class="fg"><label>العمولة لكل أوردر (د.أ)</label><input type="number" id="fe-rate" step="0.1" min="0" value="${emp.commissionRate}"></div>
     <div class="fg"><label>رموز التثبيت <span class="opt">(إيموجي برسالة التأكيد بيربط المحادثة فيها — افصلي بمسافة)</span></label><input type="text" id="fe-symbols" value="${String(emp.symbols||'').replace(/"/g,'&quot;')}" placeholder="💯 ✔ ❤"></div>
-    <div class="fg"><label>كلمة المرور <span class="opt">(اتركي هذا الحقل فارغاً في حال عدم الرغبة بتغييره)</span></label><input type="text" id="fe-pass" dir="ltr" style="text-align:right" placeholder="${emp.password?('الحالية: '+emp.password):''}"></div>
+    <div class="fg"><label>كلمة المرور <span class="opt">(اتركيه فارغاً إذا ما بدك تغيّريها)</span></label><input type="password" id="fe-pass" dir="ltr" autocomplete="new-password" style="text-align:right" placeholder="كلمة مرور جديدة"></div>
     <div class="fg">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
         <input type="checkbox" id="fe-active" ${emp.active?'checked':''} style="width:auto">
@@ -7209,9 +7297,14 @@ function openDayMenu(dateStr, ev){
   let left = rect.right - popW;
   if(left < 8) left = 8;
   if(left + popW > window.innerWidth - 8) left = window.innerWidth - popW - 8;
-  pop.style.top = (rect.bottom + 4) + 'px';
   pop.style.left = left + 'px';
-  pop.style.display = 'block';
+  pop.style.visibility = 'hidden'; pop.style.display = 'block';
+  const popH = pop.offsetHeight;
+  // إذا ما في مساحة تحت الزر: القائمة تفتح لفوق
+  let top = rect.bottom + 4;
+  if(top + popH > window.innerHeight - 8) top = Math.max(8, rect.top - popH - 4);
+  pop.style.top = top + 'px';
+  pop.style.visibility = 'visible';
 }
 
 function dayMenuAction(action){
@@ -7219,6 +7312,7 @@ function dayMenuAction(action){
   if(!dayMenuDate) return;
   if(action === 'print') printOrdersForDate(dayMenuDate);
   else if(action === 'status') bulkStatusForDate(dayMenuDate);
+  else if(action === 'select') enterSelMode();
 }
 
 document.addEventListener('click', e=>{
@@ -7258,18 +7352,18 @@ function bulkStatusForDate(dateStr){
   const matched = visOrders().filter(o=>{
     if(String(o['Delivery Date']||'').trim() !== dateStr) return false;
     if(hasTypeFilter && !typeFilterSet.has(o['Product Type'])) return false;
+    const _ns=normStatus(o); if(_ns==='Done'||_ns==='Cancelled') return false;   // المسلَّم والملغي ما بينشملوا بالتحديد الجماعي لليوم
     return true;
   });
   const ids = matched.map(o=>o['Order ID']);
-  if(!ids.length){ toast('لا يوجد أوردرات بهذا التاريخ'+(hasTypeFilter?' بالنوع المفلتر':'')); return; }
+  if(!ids.length){ toast('لا يوجد أوردرات فعّالة بهذا التاريخ'+(hasTypeFilter?' بالنوع المفلتر':'')); return; }
+  selMode=true;
   selectedIds.clear();
   ids.forEach(id=>selectedIds.add(id));
   updateBulkBar();
   renderCal();
   const filterNote = hasTypeFilter ? ' (حسب النوع المفلتر فقط)' : '';
-  toast('✅ تم تحديد '+ids.length+' أوردر'+filterNote+' — اختاري الحالة من الشريط أعلى التقويم');
-  const bar = document.getElementById('bulk-bar');
-  if(bar) bar.scrollIntoView({behavior:'smooth', block:'center'});
+  toast('✅ تم تحديد '+ids.length+' أوردر فعّال'+filterNote+' (بدون المسلَّم والملغي) — اختاري الحالة من الشريط تحت');
 }
 
 // ── شاشات التحميل والنتيجة الكاملة ──
@@ -7587,8 +7681,8 @@ function loadDraft(draftId){
 
     toggleModelOther();
     updatePriceHint();
-    // حذف المسودة من الشيت بعد تحميلها (صامت — التوست الأخير يكفي)
-    deleteDraft(draftId, true);
+    // المسودة ما بتنحذف هلأ — بتنحذف فقط بعد ما ينحفظ الأوردر بنجاح (saveOrder)
+    window._resumeDraftId = draftId;
     toast('✅ تم تحميل المسودة — أكمل البيانات واحفظ');
   }, 100);
 }
