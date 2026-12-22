@@ -1271,9 +1271,11 @@ body.prep-view .panel-acts-fixed{display:none!important}
   .stat-n{font-size:20px}
   .stat-l{font-size:12px;margin-top:2px;line-height:1.25}
   .shb{padding:8px 10px;margin-bottom:8px}
-  .shb-top{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .shb-top{flex-wrap:wrap;white-space:normal;row-gap:2px}
+  #add-step2 .btn-row{bottom:calc(58px + env(safe-area-inset-bottom,0px));padding-bottom:10px}
+  .panel-acts-fixed{bottom:0}
   .shb-top>*{min-width:0}
-  .shb-n{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+  .shb-n{font-size:16px;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
   .shb-tl{margin-top:6px}
   .shb-lb{display:none}
 }
@@ -1336,7 +1338,7 @@ body.prep-view .panel-acts-fixed{display:none!important}
   <div class="hdr-status" style="opacity:.65">
     <div class="hdr-dot" id="conn-dot"></div>
     <span id="conn-lbl" style="font-size:12px">جاري التحميل...</span>
-    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:800;cursor:pointer">v196</span>
+    <span onclick="showDiag()" style="margin-right:4px;background:rgba(201,169,110,.18);color:#C9A96E;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:800;cursor:pointer">v197</span>
   </div>
 </div>
 <div class="tabs">
@@ -2920,7 +2922,7 @@ function showDiag(){
   }).join('');
   document.getElementById('diag-body').innerHTML =
     `<div style="background:#FAF5EC;border:1px solid #E8D5B0;border-radius:12px;padding:10px 12px;margin-bottom:12px">
-       <strong>الإصدار:</strong> v196<br>
+       <strong>الإصدار:</strong> v197<br>
        <strong>محمّل:</strong> ${allOrders.length} أوردر<br>
        <strong>نشط:</strong> ${active.length} &nbsp;·&nbsp; <strong>تواريخ مختلفة:</strong> ${keys.length}
      </div>`
@@ -2944,7 +2946,7 @@ function logDiag(){
     const k = d ? fmtFull(d) : '❌ غير مقروء';
     (byDate[k] = byDate[k] || []).push(o['Order ID']);
   });
-  console.log('%c هدايا سلمى v196 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
+  console.log('%c هدايا سلمى v197 ', 'background:#C9A96E;color:#1A1410;font-weight:bold');
   console.log('إجمالي محمّل:', allOrders.length, '| نشط:', active.length);
   console.table(Object.keys(byDate).sort().map(k=>({التاريخ:k, العدد:byDate[k].length, الأوردرات:byDate[k].join(', ')})));
 }
@@ -4155,7 +4157,8 @@ function openEdit(id, overrideType){
   const typeOpts=['Tray','Guest Book','Package','Frame','Graduation','Bouquet','MahrBox'].map(t=>`<option value="${t}" ${type===t?'selected':''}>${TYPE_AR[t]||t}</option>`).join('');
   const _mList=['Turkish','White','Elegant','Luxury','Royal','Other'];
   if(o['Model'] && !_mList.includes(o['Model'])) _mList.push(o['Model']);   // موديل مكتوب يدوياً (أخرى) ما ينقلب لتركي عند الحفظ
-  const modelOpts=_mList.map(m=>`<option value="${escA(m)}" ${o['Model']===m?'selected':''}>${escA(MODEL_AR[m]||m)}</option>`).join('');
+  const _noModel=!o['Model'];
+  const modelOpts=(_noModel?'<option value="" selected>— بدون موديل —</option>':'')+_mList.map(m=>`<option value="${escA(m)}" ${o['Model']===m?'selected':''}>${escA(MODEL_AR[m]||m)}</option>`).join('');
   // محافظة مخزّنة بكتابة مختلفة (عمان/اربد بدون تشكيل..) ما تنمسح بالتعديل: تنضاف كخيار مختار
   const _provList=['','عمّان','الزرقاء','إربد','البلقاء','الكرك','مادبا','السلط','جرش','عجلون','المفرق','الطفيلة','معان','العقبة'];
   if(o['Governorate'] && !_provList.includes(o['Governorate'])) _provList.push(o['Governorate']);
@@ -9440,8 +9443,8 @@ function chJump(id){ closePanel(); switchTab('chats'); setTimeout(()=>chOpen(id)
   };
   const M={'📅':'cal','💬':'chat','➕':'plus','🖨️':'print','🖨':'print','📝':'doc','👥':'users','👤':'user','📜':'doc','🕐':'clock','✏️':'edit','✏':'edit','🗑️':'trash','🗑':'trash','🧊':'ice','📷':'cam','🔍':'search','💾':'save','⚠️':'warn','⚠':'warn','✅':'ok','❌':'no','📞':'phone','🚚':'truck','📋':'list','💰':'money','🛠️':'tool','🛠':'tool','🔗':'link','📦':'box','↻':'refresh','📊':'chart','🚪':'door','🪞':'mirror','🎁':'gift','💐':'flower','🎓':'cap','📖':'book','🖼️':'frame','🖼':'frame','💍':'tray','↩':'undo','➖':'minus','🔒':'lock','📌':'pin','👋':'wave'};
   const keys=Object.keys(M).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  const RX=new RegExp('('+keys.join('|')+')\\uFE0F?','g');
-  const SKIP='INPUT,TEXTAREA,OPTION,SELECT,SCRIPT,STYLE,TITLE,SVG,#print-container,#names-print-container,#sg-print-ov,.no-ico,#toast,.toast';
+  const RX=new RegExp('('+keys.join('|')+')\\uFE0F?','g'); const RXS=new RegExp('^(\\s*)('+keys.join('|')+')\\uFE0F?');
+  const SKIP='INPUT,TEXTAREA,OPTION,SELECT,SCRIPT,STYLE,TITLE,SVG,#print-container,#names-print-container,#sg-print-ov,.no-ico,#toast,.toast,.ch-txt,.prv,.mc-names,.mc-note,.hist-v,[data-user]';
   const CLS={ok:'ok',no:'no',warn:'warn'};
   function svg(k){ return '<span class="ico ico-'+(CLS[k]||'x')+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[k]+'</svg></span>'; }
   function skip(el){ try{ return !el || el.closest(SKIP); }catch(e){ return true; } }
@@ -9450,7 +9453,8 @@ function chJump(id){ closePanel(); switchTab('chats'); setTimeout(()=>chOpen(id)
     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null); const hits=[];
     let n; while((n=w.nextNode())){ if(RX.test(n.nodeValue)){ RX.lastIndex=0; if(!skip(n.parentElement)) hits.push(n); } RX.lastIndex=0; }
     hits.forEach(t=>{
-      const html=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]).replace(RX,(m,e)=>svg(M[e]));
+      const m0=RXS.exec(t.nodeValue); if(!m0) return;   // الإيموجي بنص الزبون (بنص الجملة) ما ينلمس
+      const html=m0[1]+svg(M[m0[2]])+t.nodeValue.slice(m0[0].length).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
       const sp=document.createElement('span'); sp.className='ico-w'; sp.innerHTML=html; t.parentNode.replaceChild(sp,t);
     });
   }
