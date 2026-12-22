@@ -2528,7 +2528,8 @@ function startApp(){
   try{
     const cached = localStorage.getItem('sg_cached_orders');
     if(cached){
-      allOrders = JSON.parse(cached); auRebase();
+      allOrders = JSON.parse(cached);
+      window._rdJson = ((currentUser&&currentUser.username)||'')+'|'+cached;   // آخر بيانات انرسمت (لتجنّب إعادة رسم التقويم لو البيانات الطازجة مطابقة) auRebase();
       renderCal();
       updateStats();
     }
@@ -2849,7 +2850,9 @@ async function loadOrders(silent, quiet){
   setConn(true);
   try{ localStorage.setItem('sg_cached_orders', JSON.stringify(allOrders)); }catch(e){ /* لو التخزين ممتلئ أو غير متاح، نتجاهل بهدوء */ }
   try {
-    renderCal();
+    // نفس البيانات اللي انرسمت قبل = لا نعيد رسم التقويم (كان يومّض الكاردات والصور كل تحديث)
+    let _js=''; try{ _js=((currentUser&&currentUser.username)||'')+'|'+JSON.stringify(allOrders); }catch(e){}
+    if(!_js || _js!==window._rdJson || !document.getElementById('cal-body').children.length || window._forceCal){ renderCal(); window._rdJson=_js; window._forceCal=false; }
     updateStats();
     if(currentUser && currentUser.role === 'staff') refreshMyCommission();
     if(currentUser && currentUser.role === 'prep') renderPrepPanel();
@@ -6703,14 +6706,16 @@ async function showCommissionOwedBreakdown(){
   }
 }
 
+// يكتب HTML فقط لو تغيّر فعلاً (إعادة كتابة نفس المحتوى = رمشة + إعادة تحميل صور + قفزة سكرول)
+function sgHtml(el,h){ if(!el) return; if(el._sgH===h && el.childNodes.length) return; el._sgH=h; el.innerHTML=h; }
 function sgSkel(n){ return Array.from({length:n||3},()=>'<div class="sg-skel"><i></i><i style="width:60%"></i></div>').join(''); }
 async function loadEmployees(){
   const box = document.getElementById('employees-list');
-  if(!currentUser || currentUser.role !== 'owner'){ box.innerHTML = '<div style="color:#75624E;font-size:14px">غير مصرّح</div>'; return; }
+  if(!currentUser || currentUser.role !== 'owner'){ sgHtml(box,'<div style="color:#75624E;font-size:14px">غير مصرّح</div>'); return; }
   // آخر بيانات محفوظة تظهر فوراً (وتتحدّث بالخلفية)، وأول مرة: أشكال رمادية بدل نص «جاري التحميل»
   let _hadCache=false;
   try{ const c=JSON.parse(localStorage.getItem('sg_emp_cache')||'null'); if(c&&c.length){ cachedEmployees=c; renderEmployees(c); _hadCache=true; } }catch(e){}
-  if(!_hadCache) box.innerHTML = sgSkel(3);
+  if(!_hadCache) sgHtml(box, sgSkel(3));
   try{
     const res = await apiPost({action:'getEmployees', username: currentUser.username, token: currentUser.token});
     if(!res || res.error) throw new Error((res&&res.error)||'خطأ');
@@ -6718,7 +6723,7 @@ async function loadEmployees(){
     try{ localStorage.setItem('sg_emp_cache', JSON.stringify(cachedEmployees)); }catch(e){}
     renderEmployees(res.employees || []);
   }catch(e){
-    box.innerHTML = '<div style="color:#C0392B;font-size:14px">❌ '+e.message+'</div>';
+    sgHtml(box,'<div style="color:#C0392B;font-size:14px">❌ '+e.message+'</div>');
   }
 }
 
@@ -6736,9 +6741,9 @@ function empClose(){
 function renderEmployees(list){
   const box = document.getElementById('employees-list');
   const cn=document.getElementById('emp-count'); if(cn) cn.textContent='('+(list?list.length:0)+')';
-  if(!list.length){ box.innerHTML = '<div style="color:#75624E;font-size:14px">ما في موظفين مضافين بعد</div>'; return; }
+  if(!list.length){ sgHtml(box,'<div style="color:#75624E;font-size:14px">ما في موظفين مضافين بعد</div>'); return; }
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-  box.innerHTML = list.map(emp=>{
+  sgHtml(box, list.map(emp=>{
     const balColor = emp.balance > 0 ? '#8B6D2F' : '#6B5744';
     const uArg = esc(emp.username).replace(/"/g,'&quot;');
     const nArg = esc(emp.displayName).replace(/"/g,'&quot;');
@@ -6768,7 +6773,7 @@ function renderEmployees(list){
         <button class="btn btn-sm btn-ghost" style="width:auto" onclick="showCommissionHistory('${uArg}','${nArg}')">📋 كشف الحساب</button>
       </div>
     </div>`;
-  }).join('');
+  }).join(''));
 }
 
 function closeEmployeeMenus(){
@@ -8094,18 +8099,18 @@ async function clearAllDrafts(){
 async function renderDraftsList(){
   const el = document.getElementById('drafts-list');
   if(!el) return;
-  el.innerHTML = '<div style="text-align:center;padding:24px;color:#75624E;font-size:14px">⏳ جاري تحميل المسودات...</div>';
+  if(!(cachedDrafts && cachedDrafts.length) && !el._sgH) sgHtml(el,'<div style="text-align:center;padding:24px;color:#75624E;font-size:14px">⏳ جاري تحميل المسودات...</div>');   // لو في مسودات محفوظة تظهر فوراً بدون شاشة تحميل تومض
   await fetchDraftsFromServer();
   const drafts = cachedDrafts;
   if(!drafts.length){
-    el.innerHTML=`<div class="draft-empty">
+    sgHtml(el,`<div class="draft-empty">
       <div class="draft-empty-ico">📝</div>
       <div class="draft-empty-txt">لا يوجد مسودات</div>
       <div class="draft-empty-sub">لما تحفظ أوردر كمسودة بيظهر هنا</div>
-    </div>`;
+    </div>`);
     return;
   }
-  el.innerHTML = drafts.map(draft=>{
+  sgHtml(el, drafts.map(draft=>{
     const d = draft.data;
     const typeAr = TYPE_AR[d.type]||d.type||'—';
     const names = d.type==='Graduation'?(d.gradname||'—'):
@@ -8138,7 +8143,7 @@ async function renderDraftsList(){
         <button onclick="deleteDraft('${draft.id}')" class="btn btn-ghost btn-sm" style="color:#C0392B;border-color:#FFCDD2">🗑️ حذف</button>
       </div>
     </div>`;
-  }).join('');
+  }).join(""));
 }
 
 // Init drafts on load
@@ -8250,7 +8255,7 @@ async function chLoadList(full){
     CH.tentH = r.tentativeHours||12; CH.metaUrl = r.metaUrl||'';
     chRenderList(); chUpdateSub(); try{ shRender(); }catch(e){}
   }catch(e){
-    document.getElementById('ch-list').innerHTML='<div class="ch-empty">❌ تعذّر تحميل المحادثات<br><span style="font-size:12px">'+chEsc(e.message)+'</span></div>';
+    { const _l=document.getElementById('ch-list'); _l._sgH=null; _l.innerHTML='<div class="ch-empty">❌ تعذّر تحميل المحادثات<br><span style="font-size:12px">'+chEsc(e.message)+'</span></div>'; }
   }
 }
 function chUpdateSub(){
@@ -8507,7 +8512,7 @@ function chRenderList(){
     });
   }
   if(!arr.length){
-    el.innerHTML = q ? '<div class="ch-empty">ما في نتائج لـ «'+chEsc(document.getElementById('ch-q').value)+'»</div>'
+    el._sgH=null; el.innerHTML = q ? '<div class="ch-empty">ما في نتائج لـ «'+chEsc(document.getElementById('ch-q').value)+'»</div>'
       : ((f==='all'||f==='everything') ? '<div class="ch-empty"><div style="font-size:28px;margin-bottom:8px">💬</div>ما في محادثات بعد<br><span style="font-size:12px">اضغطي «تحديث المحادثات» لجلب المحادثات</span></div>'
          : '<div class="ch-empty">'+(f==='wait'?'ما في محادثات بانتظار التثبيت 🎉':f==='cancelled'?'ما في محادثات ملغية':'ما في محادثات مثبّتة بعد')+'</div>');
     return;
@@ -8525,7 +8530,7 @@ function chRenderList(){
   const isOldC=c=>f==='wait' && !q && !/^\d{4}-\d{2}-\d{2}$/.test(c.deliveryDate||'') && (Number(c.lastMsgAt)||0)<_oldCut;
   const nOldC=arr.filter(isOldC).length; let oldHdrDone=false;
   el.classList.toggle('ch-showold', !!CH.showOld);
-  el.innerHTML = arr.map(c=>{
+  sgHtml(el, arr.map(c=>{
     const sub = chSubline(c);
     const kk=kinds.get(c.id);
     const key=c.deliveryDate||'';
@@ -8542,7 +8547,7 @@ function chRenderList(){
       '<span class="ch-sdot '+(kk==='pinned'?'pin':kk==='wait'?'':kk==='cancelled'?'can':'oth')+'"></span>'+
       '<div class="ch-main"><div class="ch-l1"><span class="ch-name">'+chEsc(c.customer)+'</span><span class="ch-time">'+chTimeLbl(c.lastMsgAt)+'</span></div>'+prevHtml+
       (chips?'<div class="ch-l3">'+chips+'</div>':'')+'</div></div>';
-  }).join('');
+  }).join(''));
 }
 function chSearchOpen(){ const w=document.getElementById('ch-qwrap'); w.style.display='flex'; document.getElementById('ch-sico').classList.add('on'); setTimeout(()=>{ try{ document.getElementById('ch-q').focus(); }catch(e){} },30); }
 function chSearchClose(){ const q=document.getElementById('ch-q'); q.value=''; document.getElementById('ch-qwrap').style.display='none'; document.getElementById('ch-sico').classList.remove('on'); chSearchInput(); }
@@ -9357,18 +9362,18 @@ function chTick(){
   if(sb){
     if(miss.length){
       if(!sb.disabled){ sb.disabled=true; sb.dataset.chLock='1'; }
-      if(sb.dataset.chLock==='1') sb.innerHTML='🔒 تثبيت الطلب';
+      if(sb.dataset.chLock==='1' && sb.dataset.chLbl!=='lock'){ sb.innerHTML='🔒 تثبيت الطلب'; sb.dataset.chLbl='lock'; }   // يكتب فقط عند التغيّر (كان يعيد الكتابة كل 2.5 ث فيرمش الأيقونة)
     } else {
       if(sb.dataset.chLock==='1'){ sb.disabled=false; delete sb.dataset.chLock; }
-      if(!sb.disabled) sb.innerHTML='📌 تثبيت الطلب';
+      if(!sb.disabled && sb.dataset.chLbl!=='pin'){ sb.innerHTML='📌 تثبيت الطلب'; sb.dataset.chLbl='pin'; }
     }
   }
-  if(note) note.innerHTML = miss.length ? 'ناقص لفتح التثبيت: '+miss.map(chEsc).join(' • ') : '';
+  if(note){ const nt = miss.length ? 'ناقص لفتح التثبيت: '+miss.map(chEsc).join(' • ') : ''; if(note.dataset.chTxt!==nt){ note.innerHTML=nt; note.dataset.chTxt=nt; } }
 }
 function chReleaseForm(){
   clearInterval(CH.tick); CH.tick=null;
   const sb=document.getElementById('save-btn');
-  if(sb){ if(sb.dataset.chLock==='1'){ sb.disabled=false; delete sb.dataset.chLock; } if(CH.ctx && CH.ctx.origLabel!==undefined) sb.innerHTML=CH.ctx.origLabel; }
+  if(sb){ if(sb.dataset.chLock==='1'){ sb.disabled=false; delete sb.dataset.chLock; } delete sb.dataset.chLbl; if(CH.ctx && CH.ctx.origLabel!==undefined) sb.innerHTML=CH.ctx.origLabel; }
   document.querySelectorAll('.ch-ok,.ch-need').forEach(e=>e.classList.remove('ch-ok','ch-need'));
   document.querySelectorAll('.ch-need-wrap').forEach(e=>e.classList.remove('ch-need-wrap'));
   const addView=document.getElementById('view-add');
@@ -9590,7 +9595,20 @@ function chJump(id){ closePanel(); switchTab('chats'); setTimeout(()=>chOpen(id)
   }
   window.sgIcons=proc;
   let q=[], tm=0;
-  const mo=new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(nd=>{ if(nd.nodeType===1||nd.nodeType===3) q.push(nd); })); if(!tm) tm=setTimeout(()=>{ tm=0; const l=q; q=[]; l.forEach(nd=>{ try{ if(nd.nodeType===3){ if(nd.parentNode && !skip(nd.parentElement)) proc(nd.parentNode); } else if(!skip(nd)) proc(nd); }catch(e){} }); },30); });
+  // يحوّل الإيموجي لأيقونة داخل نفس الـ microtask (قبل ما المتصفح يرسم) — كان بتأخير 30ms فيظهر الإيموجي لإطار أو اثنين = رمشة بكل إعادة رسم
+  let busy=false;
+  const mo=new MutationObserver(ms=>{
+    if(busy) return; busy=true;
+    try{
+      const seen=new Set();
+      ms.forEach(m=>m.addedNodes.forEach(nd=>{
+        try{
+          if(nd.nodeType===3){ const p=nd.parentNode; if(p && p.nodeType===1 && !seen.has(p) && !skip(p)){ seen.add(p); proc(p); } }
+          else if(nd.nodeType===1 && !seen.has(nd) && !skip(nd)){ seen.add(nd); proc(nd); }
+        }catch(e){}
+      }));
+    } finally { mo.takeRecords(); busy=false; }
+  });
   document.addEventListener('DOMContentLoaded',()=>{ proc(document.body); mo.observe(document.body,{childList:true,subtree:true}); });
 })();
 </script>
