@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>هدايا سلمى — الإدارة</title>
 <!-- أيقونة الاختصار على الشاشة الرئيسية (آيفون/آيباد) وأيقونة التبويب -->
+<!-- display:browser = الأيقونة تفتح بسفاري عادي فتشتغل الطباعة (iOS 26 بيفتحها كتطبيق ويب افتراضياً والطباعة ممنوعة فيه) -->
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
 <link rel="icon" type="image/png" href="logo.png">
@@ -6368,7 +6370,7 @@ async function sgPrintFlow(containerId){
 function sgShowReady(total,bad,standalone,containerId){
   window._sgPrintCid=containerId||'print-container';
   if(standalone){
-    sgPrintOv('<div style="font-size:28px">⚠️</div><div style="font-size:16px;font-weight:800;margin-top:6px;line-height:1.6">الطباعة ما بتشتغل من أيقونة الشاشة الرئيسية (قيد من آبل).<br>افتحي النظام من Safari أو Chrome وبتشتغل عادي.</div><div style="font-size:14px;margin-top:10px;color:#6B4A25;line-height:1.6">للحل النهائي: احذفي الأيقونة وأعيدي إضافتها من Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية (بعد آخر تحديث بتفتح بالمتصفح ويشتغل الطباعة).</div>'+sgBtn('إغلاق','sgPrintClose()',true));
+    sgPrintOv('<div style="font-size:28px">⚠️</div><div style="font-size:16px;font-weight:800;margin-top:6px;line-height:1.6">الطباعة ما بتشتغل من أيقونة الشاشة الرئيسية (قيد من آبل).<br>افتحي النظام من Safari أو Chrome وبتشتغل عادي.</div><div style="font-size:14px;margin-top:10px;color:#6B4A25;line-height:1.6">للحل النهائي: احذفي الأيقونة وأعيدي إضافتها من Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية، وأطفئي خيار «فتح كتطبيق ويب» (Open as Web App) قبل «إضافة».</div>'+sgBtn('إغلاق','sgPrintClose()',true));
     return;
   }
   const warn = bad>0 ? '<div style="margin-top:8px;color:#B3261E;font-size:14px;font-weight:700">⚠️ '+bad+' من الأوردرات ما اكتمل تجهيزها</div>' : '<div style="margin-top:6px;color:#2E7D32;font-size:14px;font-weight:700">✅ الأوردرات جاهزة'+''+'</div>';
