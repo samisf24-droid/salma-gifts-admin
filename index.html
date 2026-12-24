@@ -2322,15 +2322,15 @@ function prepWeekRange(){
   return {from:f(t), to:f(e)};
 }
 function prepWaitChats(keys){
-  const wk=prepWeekRange();
-  const iso=new Set(keys.map(prepIsoOf).filter(x=>x && x>=wk.from && x<=wk.to)); if(!PREP_CH.length || !iso.size) return [];
+  // بدون حدّ الأسبوع (كان يخفي الاثنين القادم لأنه خارج السبت–الجمعة الحالي): أي يوم مطلوب يُحسب
+  const iso=new Set(keys.map(prepIsoOf).filter(Boolean)); if(!PREP_CH.length || !iso.size) return [];
   try{ CH._ix=null; }catch(e){}
   return PREP_CH.filter(c=>{ try{ return c.deliveryDate && iso.has(c.deliveryDate) && chKind(c)==='wait'; }catch(e){ return false; } });
 }
 function prepWaitText(list){
   if(!list.length) return '';
   const by={}; list.forEach(c=>{ const t=CH_TYPE_AR[c.type]||'غير محدد'; by[t]=(by[t]||0)+1; });
-  return list.length+' بانتظار التثبيت هالأسبوع: '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+t).join('، ');
+  return list.length+' بانتظار التثبيت: '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+t).join('، ');
 }
 
 function renderPrepPanel(){
@@ -2369,7 +2369,7 @@ function renderPrepStats(){
   if(!totalBox) return;
 
   if(!prepSelectedDays.size){
-    const _wk=prepWeekRange(), _wl=[]; for(let i=0;i<7;i++){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+i); const k=fmtFull(d); if(prepIsoOf(k)<=_wk.to) _wl.push(k); }
+    const _wk=prepWeekRange(), _wl=[]; for(let i=0;i<=9;i++){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+i); _wl.push(fmtFull(d)); }
     const _wt=prepWaitText(prepWaitChats(_wl));
     totalBox.innerHTML = '<div style="background:#FFF8EE;border:1.5px dashed #E5D9C7;border-radius:12px;padding:20px;text-align:center;font-size:14px;color:#8A6030">اختر يوماً أو أكثر من الأعلى لعرض الإحصائيات'+(_wt?'<div style="font-size:12px;margin-top:8px;font-weight:700">('+_wt+')</div>':'')+'</div>';
     brkBox.innerHTML=''; filtBox.innerHTML='';
@@ -2381,7 +2381,11 @@ function renderPrepStats(){
   totalBox.innerHTML = `<div class="prep-total-box">
     <div class="prep-total-n">${all.length}</div>
     <div class="prep-total-l">طلب للتجهيز — ${prepSelectedDays.size} ${prepSelectedDays.size===1?'يوم':'أيام'}</div>
-    ${(()=>{ const t=prepWaitText(prepWaitChats([...prepSelectedDays])); return t?`<div style="font-size:12px;opacity:.85;margin-top:6px;font-weight:600">(${t})</div>`:''; })()}
+    ${(()=>{ const wl=prepWaitChats([...prepSelectedDays]), t=prepWaitText(wl);
+      return `<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <span style="background:rgba(120,200,120,.18);border:1px solid rgba(120,200,120,.45);color:#B7E3B7;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:800">✅ ${all.length} مثبّت</span>
+        <span style="background:rgba(240,170,60,.16);border:1px solid rgba(240,170,60,.5);color:#F2C477;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:800">⏳ ${PREP_CH_AT?wl.length:'…'} بانتظار التثبيت</span>
+      </div>${t&&wl.length?`<div style="font-size:12px;opacity:.85;margin-top:6px;font-weight:600">(${t.split(': ').slice(1).join(': ')})</div>`:''}`; })()}
   </div>`;
 
   // التفصيل حسب النوع، مرتّباً بالأكثر
