@@ -1300,6 +1300,55 @@ body.prep-view .panel-acts-fixed{display:none!important}
 .ico-ok{color:#2E7D32}.ico-no{color:#C0392B}.ico-warn{color:#B7791F}
 </style>
 
+<style id="sg-polish">
+/* كروت الإحصائيات: سطر واحد للعنوان ورقم أكبر */
+#stats-grid .stat{padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+#stats-grid .stat-n{font-size:36px;line-height:1.05;white-space:nowrap}
+#stats-grid #st-comm-owed,#stats-grid #st-commission{font-size:26px}
+#stats-grid .stat-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:13px;margin-top:6px}
+
+/* ملاحة الأسبوع: أسهم بنية بدون نص، والتاريخ ياخد المساحة الباقية بدون تداخل */
+.cal-nav{gap:6px}
+.cal-nav .cal-arrow{width:44px;min-width:44px;padding:0;display:flex;align-items:center;justify-content:center;color:#6B5744;flex:0 0 auto}
+.cal-nav .cal-week-lbl{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:800;color:#1A1410}
+.cal-nav .today-btn{flex:0 0 auto;padding:0 14px}
+
+/* زر التحديث: نفس الحجم دايماً، الأيقونة بس بتلف أثناء التحديث */
+#refresh-btn,#ch-refresh{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#ch-refresh{min-width:88px}
+.rf-i{flex:0 0 auto}
+.rf-busy .rf-i{animation:sgspin .8s linear infinite}
+.rf-busy{opacity:.85}
+@keyframes sgspin{to{transform:rotate(360deg)}}
+
+/* شريط التنقل: ثابت على طبقة GPU وبيختفي أثناء الكيبورد */
+@media (max-width:820px){
+  .bnav{transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);will-change:transform;bottom:0!important}
+  body.kb-open .bnav{display:none!important}
+  body.kb-open{padding-bottom:0}
+}
+
+/* وضع لقطة الشاشة الكاملة: الصفحة نفسها بتنسكرول بدل النافذة الداخلية */
+.panel-shot{margin-inline-start:auto;margin-inline-end:8px;min-height:40px;padding:0 12px;border:none;border-radius:12px;background:#F5EDE0;color:#4A3728;font-family:Tajawal,sans-serif;font-size:13px;font-weight:800;cursor:pointer;flex:0 0 auto}
+#shot-exit{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9999;min-height:44px;padding:0 18px;border:none;border-radius:22px;background:#1A1410;color:#E8C98A;font-family:Tajawal,sans-serif;font-size:14px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+body.shot-on{overflow:visible!important;height:auto!important;padding-bottom:0!important}
+body.shot-on > *:not(#panel):not(#shot-exit){display:none!important}
+body.shot-on #panel{position:static!important;display:block!important;background:#fff!important;inset:auto!important}
+body.shot-on #panel .panel{max-height:none!important;height:auto!important;overflow:visible!important;border-radius:0;box-shadow:none;max-width:640px;margin:0 auto}
+body.shot-on #panel .panel-body{overflow:visible!important;max-height:none!important;height:auto!important;flex:none!important}
+body.shot-on #panel .panel-hdr{position:static!important}
+body.shot-on #panel .panel-close,body.shot-on #panel .panel-shot,body.shot-on .panel-acts-fixed,body.shot-on #bnav{display:none!important}
+body.shot-on #shot-exit{display:block}
+body.shot-on #sg-undo,body.shot-on .sg-undo,body.shot-on .bulk-bar{display:none!important}
+</style>
+<style id="sg-cliq">
+/* كليك الموظف بجنب أزرار الحساب */
+.emp-cliq{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 10px;border:1.5px solid #E8D5B0;border-radius:12px;background:#FFFDF8;margin-inline-start:auto;max-width:100%}
+.emp-cliq-l{font-size:12px;font-weight:700;color:#6B5744}
+.emp-cliq b{font-size:14px;color:#1A1410;font-weight:800;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.emp-cliq-cp{min-height:36px;padding:0 12px;border:none;border-radius:10px;background:#C9A96E;color:#1A1410;font-family:Tajawal,sans-serif;font-size:13px;font-weight:800;cursor:pointer}
+.emp-cliq-add{margin-inline-start:auto}
+</style>
 <style id="sg-clarity">
 /* ═══ v198 — وضوح ومسافات (تنسيق فقط، بدون تغيير بالبيانات أو أماكن الأزرار) ═══ */
 /* ١) كارد التقويم: كل عنصر إله مكانه، والسعر على اليسار بنص الكارد بدون ما يركب على شي */
@@ -1462,7 +1511,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static!important}
     
     <button id="hdr-dash-btn" onclick="openDashboard()" title="الداشبورد" style="display:none;background:none;border:1px solid rgba(201,169,110,.35);border-radius:12px;width:34px;height:34px;color:var(--gold-l);font-size:16px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0">📊</button>
     <button onclick="doLogout()" title="تسجيل الخروج" style="background:none;border:1px solid rgba(201,169,110,.35);border-radius:12px;padding:0 10px;height:34px;color:var(--gold-l);font-family:Tajawal,sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px;flex-shrink:0">🚪 خروج</button>
-    <button id="refresh-btn" onclick="loadOrders();chTopRefresh()" style="background:#C9A96E;border:none;border-radius:12px;cursor:pointer;color:#1A1410;font-size:12px;font-weight:800;padding:0 12px;font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;white-space:nowrap;height:34px;flex-shrink:0">↻ تحديث</button>
+    <button id="refresh-btn" onclick="loadOrders();chTopRefresh()" style="background:#C9A96E;border:none;border-radius:12px;cursor:pointer;color:#1A1410;font-size:12px;font-weight:800;padding:0 12px;font-family:Tajawal,sans-serif;display:flex;align-items:center;justify-content:center;white-space:nowrap;height:34px;flex-shrink:0;gap:6px;min-width:88px"><svg class="rf-i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg><span>تحديث</span></button>
   </div>
 </div>
 <div id="welcome-bar" style="background:#241A10;padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(201,169,110,.1)">
@@ -1494,9 +1543,9 @@ body.ch-in-detail #sticky-hdr-wrap{position:static!important}
 
   <div class="stats" id="stats-grid">
     <div class="stat stat-all"><div class="stat-n" id="st-all">—</div><div class="stat-l" id="st-all-label">أقرب يوم تسليم</div></div>
-    <div class="stat stat-active"><div class="stat-n" id="st-active">—</div><div class="stat-l">🛠️ بانتظار التجهيز (هالأسبوع)</div></div>
+    <div class="stat stat-active"><div class="stat-n" id="st-active">—</div><div class="stat-l" title="بانتظار التجهيز (هالأسبوع)">🛠️ بانتظار</div></div>
     <div class="stat stat-week"><div class="stat-n" id="st-week">—</div><div class="stat-l">🚚 مع التوصيل</div></div>
-    <div class="stat stat-comm-owed" onclick="showCommissionOwedBreakdown()" style="cursor:pointer;border-color:#C9A96E;background:#FAF5EC" title="اضغطي لعرض تفاصيل كل موظف"><div class="stat-n" id="st-comm-owed" style="color:#8B6D2F">—</div><div class="stat-l">💰 عمولات مستحقة</div></div>
+    <div class="stat stat-comm-owed" onclick="showCommissionOwedBreakdown()" style="cursor:pointer;border-color:#C9A96E;background:#FAF5EC" title="اضغطي لعرض تفاصيل كل موظف"><div class="stat-n" id="st-comm-owed" style="color:#8B6D2F">—</div><div class="stat-l" title="عمولات مستحقة">💰 عمولات</div></div>
     <div class="stat" id="stat-commission" style="display:none;background:#FAF5EC;border-color:#E8D5B0"><div class="stat-n" id="st-commission" style="color:#8B6D2F">—</div><div class="stat-l">💰 عمولتي</div></div>
   </div>
   </div><!-- /rail -->
@@ -1538,10 +1587,10 @@ body.ch-in-detail #sticky-hdr-wrap{position:static!important}
 
   <!-- WEEK NAV -->
   <div class="cal-nav">
-    <button class="cal-nav-btn" onclick="shiftWeek(-1)">▶ الماضي</button>
+    <button class="cal-nav-btn cal-arrow" aria-label="الأسبوع الماضي" onclick="shiftWeek(-1)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="cal-week-lbl" id="week-lbl">—</div>
     <button class="cal-nav-btn today-btn" onclick="goToday()">اليوم</button>
-    <button class="cal-nav-btn" onclick="shiftWeek(1)">القادم ◀</button>
+    <button class="cal-nav-btn cal-arrow" aria-label="الأسبوع القادم" onclick="shiftWeek(1)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   </div>
 
   <!-- FILTERS -->
@@ -1599,7 +1648,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static!important}
 <div class="view" id="view-chats">
   <div id="ch-list-screen">
     <div class="ch-prog" id="ch-prog" style="display:none"><div class="ch-prog-bar"><i id="ch-prog-i"></i></div><div class="ch-prog-t" id="ch-prog-t"></div></div>
-    <div class="ch-toprow"><div class="ch-sub" id="ch-sub"></div><button class="ch-refresh" id="ch-refresh" onclick="chRefresh()" title="تحديث">↻ تحديث</button></div>
+    <div class="ch-toprow"><div class="ch-sub" id="ch-sub"></div><button class="ch-refresh" id="ch-refresh" onclick="chRefresh()" title="تحديث"><svg class="rf-i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg><span>تحديث</span></button></div>
     <div id="ch-prot-wrap"></div>
     <div class="ch-search"><button class="ch-sico" id="ch-sico" onclick="chSearchOpen()" aria-label="بحث">🔍</button><select id="ch-fsel" class="ch-fsel" onchange="chFselChange(this.value)" aria-label="الحالة"></select><select id="ch-esel" class="ch-fsel" onchange="chEselChange(this.value)" aria-label="الموظفة" style="display:none"></select></div>
     <div class="ch-qwrap" id="ch-qwrap" style="display:none"><input type="search" id="ch-q" placeholder="ابحثي بالاسم أو الرقم أو أي كلمة" oninput="chSearchInput()" autocomplete="off"><button class="ch-qx" onclick="chSearchClose()" aria-label="إغلاق البحث">✕</button></div>
@@ -1964,6 +2013,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static!important}
       <div class="fg"><label>كلمة المرور <span class="req">*</span></label><input type="text" id="emp-password" dir="ltr" style="text-align:right"></div>
       <div class="fg"><label>العمولة لكل أوردر (د.أ) <span class="req">*</span></label><input type="number" id="emp-rate" step="0.1" min="0" placeholder="0.5"></div>
       <div class="fg"><label>رموز التثبيت <span class="opt">(إيموجي تحطه برسالة التأكيد — بيربط المحادثة فيها. افصلي بمسافة)</span></label><input type="text" id="emp-symbols" placeholder="💯 ✔ ❤"></div>
+      <div class="fg"><label>اسم حساب كليك <span class="opt">(لتحويل مستحقاته — اختياري)</span></label><input type="text" id="emp-cliq" dir="ltr" style="text-align:right" placeholder="SAMAH.ALI"></div>
       <div class="fg">
         <label>الدور <span class="req">*</span></label>
         <select id="emp-role" onchange="onEmpRoleChange()">
@@ -2122,6 +2172,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static!important}
   <div class="panel">
     <div class="panel-hdr">
       <div class="panel-ttl" id="panel-ttl">تفاصيل الأوردر</div>
+      <button type="button" class="panel-shot" onclick="shotMode(true)" aria-label="وضع لقطة شاشة كاملة" title="لقطة شاشة كاملة">📸 لقطة</button>
       <button class="panel-close" onclick="closePanel()" aria-label="إغلاق"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
     </div>
     <div class="panel-body" id="panel-body"></div>
@@ -2679,7 +2730,7 @@ async function auCommission(ids){
     if(r&&r.changes&&r.changes.length){ if(currentUser&&currentUser.role==='staff') refreshMyCommission(); try{ if(currentUser.role==='owner') loadCommissionOwedKPI(); }catch(e){} }
   }catch(e){ /* السيرفر ما وصل: المطابقة اليدوية commissionReconcileApply بتلحقها */ }
 }
-const AU_EMP={displayName:'الاسم',commissionRate:'نسبة العمولة',role:'الدور',active:'الحساب فعّال',symbols:'الرموز',password:'كلمة المرور'};
+const AU_EMP={displayName:'الاسم',commissionRate:'نسبة العمولة',role:'الدور',active:'الحساب فعّال',symbols:'الرموز',cliq:'كليك',password:'كلمة المرور'};
 const AU_ROLE={owner:'مالك',staff:'إدخال طلبات',prep:'تجهيز'};
 function auEmp(act,username,data){
   try{
@@ -2692,7 +2743,7 @@ function auEmp(act,username,data){
       if(fv!==tv) ch.push({k:k,from:fv,to:tv});
     });
     if(!ch.length) return;
-    AU_LBL.active='الحساب فعّال'; AU_LBL.commissionRate='نسبة العمولة'; AU_LBL.displayName='الاسم'; AU_LBL.symbols='الرموز'; AU_LBL.password='كلمة المرور'; AU_LBL.role='الدور';
+    AU_LBL.active='الحساب فعّال'; AU_LBL.commissionRate='نسبة العمولة'; AU_LBL.displayName='الاسم'; AU_LBL.symbols='الرموز'; AU_LBL.cliq='كليك'; AU_LBL.password='كلمة المرور'; AU_LBL.role='الدور';
     const nm=e.displayName||username;
     auPush(act,'',act+': '+nm+' ('+ch.map(c=>AU_LBL[c.k]||c.k).join('، ')+')',{changes:ch,kind:'emp',user:username});
   }catch(x){}
@@ -2834,7 +2885,7 @@ function auRender(){
 // silent=true عند إعادة القراءة الداخلية بعد عملية كتابة (لتفادي ازدواج الإشعارات)
 async function loadOrders(silent, quiet){
   const btn = quiet ? null : document.getElementById('refresh-btn');
-  if(btn){ btn.disabled = true; btn.textContent = '⏳ جاري التحديث...'; }
+  if(btn){ btn.disabled = true; btn.classList.add('rf-busy'); }
   // أي تحديث يدوي يصفّر فلتر النوع من قائمة النقاط الثلاث (التحديث الصامت quiet ما يمسّ الفلاتر)
   if(!quiet && typeof typeFilterSet !== 'undefined'){ typeFilterSet.clear(); }
 
@@ -2845,7 +2896,7 @@ async function loadOrders(silent, quiet){
   } catch(e){
     setConn(false);
     if(!quiet) toast('❌ تعذّر الاتصال بقاعدة البيانات — البيانات المعروضة قد تكون قديمة');
-    if(btn){ btn.disabled = false; btn.textContent = '↻ تحديث'; }
+    if(btn){ btn.disabled = false; btn.classList.remove('rf-busy'); }
     return;
   }
 
@@ -2872,7 +2923,7 @@ async function loadOrders(silent, quiet){
     console.error('خطأ برمجي بعد نجاح الاتصال (مو مشكلة شيت):', e);
     toast('⚠️ وصلت البيانات لكن صار خطأ بعرضها: '+e.message);
   } finally {
-    if(btn){ btn.disabled = false; btn.textContent = '↻ تحديث'; }
+    if(btn){ btn.disabled = false; btn.classList.remove('rf-busy'); }
   }
 }
 
@@ -4089,7 +4140,16 @@ async function deleteOrder(id){
     refreshLocal(); showFullscreenError('فشل الحذف ❌ رجع الأوردر\n'+e.message);
   }
 }
-function closePanel(){ document.getElementById('panel').classList.remove('open'); }
+function closePanel(){ shotMode(false); document.getElementById('panel').classList.remove('open'); }
+function shotMode(on){
+  document.body.classList.toggle('shot-on',!!on);
+  let b=document.getElementById('shot-exit');
+  if(on){
+    if(!b){ b=document.createElement('button'); b.id='shot-exit'; b.type='button'; b.textContent='✕ خروج من وضع اللقطة'; b.onclick=()=>shotMode(false); document.body.appendChild(b); }
+    b.style.display='block'; window.scrollTo(0,0);
+    try{ toast('خُذ لقطة: زر الطاقة + رفع الصوت ← «الصفحة كاملة»'); }catch(e){}
+  } else if(b){ b.style.display='none'; }
+}
 document.getElementById('panel').addEventListener('click',function(e){if(e.target===this)closePanel();});
 
 // ── تحديث فوري (Optimistic): تعديل النسخة المحلية فوراً + حفظ بالخلفية + تراجع تلقائي لو فشل ──
@@ -5700,6 +5760,26 @@ const BNAV_ICONS={
   more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
 const BNAV_LBL={cal:'التقويم',chats:'المحادثات',add:'جديد',print:'طباعة',drafts:'المسودات',employees:'الموظفين',log:'السجل',more:'المزيد'};
 const BNAV_KEYS=['cal','chats','add','print','drafts','employees','log'];
+// شريط التنقل السفلي على الآيفون: يخفى أثناء الكيبورد ويرجع لمكانه بعد ما ينسكّر (كان أحياناً يضل بنص الشاشة)
+(function(){
+  const isField=t=>t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|button|submit|file)$/.test(t.type||'');
+  let tm=null;
+  const reset=()=>{
+    document.body.classList.remove('kb-open');
+    const n=document.getElementById('bnav'); if(!n) return;
+    n.style.transform='translate3d(0,0,0)'; void n.offsetHeight;   // يجبر المتصفح يعيد تثبيته
+    try{ const y=window.scrollY; window.scrollTo(0,y+1); window.scrollTo(0,y); }catch(e){}
+  };
+  document.addEventListener('focusin',e=>{ if(isField(e.target)){ clearTimeout(tm); document.body.classList.add('kb-open'); } });
+  document.addEventListener('focusout',e=>{ if(isField(e.target)){ clearTimeout(tm); tm=setTimeout(()=>{ if(!isField(document.activeElement)) reset(); },200); } });
+  if(window.visualViewport){
+    let vt=null;
+    const chk=()=>{ clearTimeout(vt); vt=setTimeout(()=>{ const vv=window.visualViewport; if(!isField(document.activeElement) && (vv.offsetTop>1 || Math.abs(vv.height-window.innerHeight)>80)) reset(); },250); };
+    window.visualViewport.addEventListener('resize',chk); window.visualViewport.addEventListener('scroll',chk);
+  }
+  window.addEventListener('orientationchange',()=>setTimeout(reset,300));
+  window.addEventListener('pageshow',()=>setTimeout(reset,50));
+})();
 let _bnavCur='cal';
 function buildBottomNav(){
   const nav=document.getElementById('bnav'); if(!nav) return;
@@ -6778,6 +6858,7 @@ function renderEmployees(list){
         <button class="btn btn-sm btn-gold" style="width:auto" onclick="recordPaymentPrompt('${uArg}','${nArg}',${emp.balance})">💵 تسجيل دفعة</button>
         ${emp.role==='prep'?'':`<button class="btn btn-sm btn-ghost" style="width:auto;color:#C0392B;border-color:#E3B5AE" onclick="deductPrompt('${uArg}','${nArg}',${emp.balance})">➖ خصم</button>`}
         <button class="btn btn-sm btn-ghost" style="width:auto" onclick="showCommissionHistory('${uArg}','${nArg}')">📋 كشف الحساب</button>
+        ${emp.cliq ? `<span class="emp-cliq"><span class="emp-cliq-l">كليك</span><b dir="ltr">${esc(emp.cliq)}</b><button type="button" class="emp-cliq-cp" aria-label="نسخ حساب كليك" onclick="sgCopyTxt(this.parentNode.querySelector('b').textContent,this)">⧉ نسخ</button></span>` : `<button type="button" class="btn btn-sm btn-ghost emp-cliq-add" style="width:auto" onclick="openEmployeeFullEdit('${uArg}')">➕ كليك</button>`}
       </div>
     </div>`;
   }).join(''));
@@ -6814,6 +6895,7 @@ async function openEmployeeFullEdit(username){
     </div>
     <div class="fg"><label>العمولة لكل أوردر (د.أ)</label><input type="number" id="fe-rate" step="0.1" min="0" value="${emp.commissionRate}"></div>
     <div class="fg"><label>رموز التثبيت <span class="opt">(إيموجي برسالة التأكيد بيربط المحادثة فيها — افصلي بمسافة)</span></label><input type="text" id="fe-symbols" value="${String(emp.symbols||'').replace(/"/g,'&quot;')}" placeholder="💯 ✔ ❤"></div>
+    <div class="fg"><label>اسم حساب كليك <span class="opt">(لتحويل مستحقاته)</span></label><input type="text" id="fe-cliq" dir="ltr" style="text-align:right" value="${String(emp.cliq||'').replace(/"/g,'&quot;')}" placeholder="SAMAH.ALI"></div>
     <div class="fg"><label>كلمة المرور <span class="opt">(اتركيه فارغاً إذا ما بدك تغيّريها)</span></label><input type="password" id="fe-pass" dir="ltr" autocomplete="new-password" style="text-align:right" placeholder="كلمة مرور جديدة"></div>
     <div class="fg">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
@@ -6836,7 +6918,7 @@ async function submitEmployeeFullEdit(username){
   const active = document.getElementById('fe-active').checked;
   if(!name){ toast('❌ الاسم ما يقدر يكون فاضي'); return; }
   if(isNaN(rate) || rate<0){ toast('❌ قيمة عمولة غير صالحة'); return; }
-  const data = {displayName:name, commissionRate:rate, active, symbols:(document.getElementById('fe-symbols').value||'').trim()};
+  const data = {displayName:name, commissionRate:rate, active, symbols:(document.getElementById('fe-symbols').value||'').trim(), cliq:(document.getElementById('fe-cliq').value||'').trim()};
   if(role) data.role = role;
   if(pass) data.password = pass;
   try{
@@ -6922,11 +7004,11 @@ async function addEmployeeSubmit(){
   btn.disabled = true; btn.textContent = '⏳ جاري الإضافة...';
   try{
     const res = await apiPost({action:'addEmployee', username: currentUser.username, token: currentUser.token,
-      data: JSON.stringify({username, displayName, password, commissionRate: rate, role, symbols: (document.getElementById('emp-symbols').value||'').trim()})});
+      data: JSON.stringify({username, displayName, password, commissionRate: rate, role, symbols: (document.getElementById('emp-symbols').value||'').trim(), cliq: (document.getElementById('emp-cliq').value||'').trim()})});
     if(!res || res.error) throw new Error((res&&res.error)||'خطأ');
     try{ if(res&&res._au) throw 0; auPush('إضافة موظف','','إضافة موظف: '+displayName+' ('+username+') — '+(role==='prep'?'تجهيز':'إدخال طلبات')+(role==='prep'?'':' — عمولة '+rate),{kind:'emp',user:username,name:displayName,role:role,rate:rate,symbols:(document.getElementById('emp-symbols').value||'').trim()}); }catch(e){}
     toast('✅ تمت إضافة الموظف'); empClose();
-    ['emp-username','emp-displayname','emp-password','emp-rate','emp-symbols'].forEach(id=>document.getElementById(id).value='');
+    ['emp-username','emp-displayname','emp-password','emp-rate','emp-symbols','emp-cliq'].forEach(id=>document.getElementById(id).value='');
     loadEmployees();
   }catch(e){ toast('❌ '+e.message); }
   btn.disabled = false; btn.textContent = '💾 إضافة الموظف';
@@ -8283,7 +8365,7 @@ function chUpdateSub(){
   if(CH.note && !CH.pausedMsg && !CH.syncing) txt+=' — '+CH.note;
   el.innerHTML='<span class="ch-sd ch-sd-'+cls+'"></span>'+chEsc(txt);
   const btn=document.getElementById('ch-refresh');
-  if(btn && !CH.busy){ btn.disabled=false; btn.textContent='↻ تحديث'; }
+  if(btn && !CH.busy){ btn.disabled=false; btn.classList.remove('rf-busy'); }
 }
 setInterval(()=>{ try{ if(document.visibilityState==='visible' && CH && CH.loaded) chUpdateSub(); }catch(e){} }, 30000);   // الوقت يتجدّد لحاله كل 30 ث
 
@@ -8530,12 +8612,13 @@ function chRenderList(){
     const rel=n===0?'اليوم':n===1?'غداً':n===2?'بعد يومين':n>2&&n<=10?'بعد '+n+' أيام':n>10?'بعد '+n+' يوم':n===-1?'فات (أمس)':'فات منذ '+(-n)+' يوم';
     return [chDateLbl(ymd), rel, n];
   };
-  const grpN={}; arr.forEach(c=>{ const k=c.deliveryDate||''; grpN[k]=(grpN[k]||0)+1; });
   let prevKey=null;
   // محادثات قديمة: بلا موعد وأقدم من ٧ أيام (بقسم بانتظار فقط، وبدون بحث) → تنطوي بقسم «قديمة»
   const _oldCut=Date.now()-7*86400000;
   const isOldC=c=>f==='wait' && !q && !/^\d{4}-\d{2}-\d{2}$/.test(c.deliveryDate||'') && (Number(c.lastMsgAt)||0)<_oldCut;
   const nOldC=arr.filter(isOldC).length; let oldHdrDone=false;
+  // عدّاد المجموعة بدون القديمة (كان «بلا موعد 55» يحسب القديمة معها ويتكرر العنوان بعد شريط القديمة)
+  const grpN={}; arr.forEach(c=>{ if(isOldC(c)) return; const k=c.deliveryDate||''; grpN[k]=(grpN[k]||0)+1; });
   el.classList.toggle('ch-showold', !!CH.showOld);
   sgHtml(el, arr.map(c=>{
     const sub = chSubline(c);
@@ -8544,7 +8627,7 @@ function chRenderList(){
     let hdr='';
     const _old=isOldC(c);
     if(_old && !oldHdrDone){ oldHdrDone=true; hdr+='<button type="button" class="ch-oldbar" onclick="CH.showOld=!CH.showOld;chRenderList()">'+(CH.showOld?'▲ إخفاء':'▼ عرض')+' المحادثات القديمة ('+nOldC+') — بلا موعد وأقدم من ٧ أيام</button>'; prevKey=null; }
-    if(key!==prevKey && (!_old || CH.showOld)){ const h=dayHdr(key); hdr='<div class="ch-gh'+(h[2]===0?' now':(h[2]<0?' past':''))+'"><b>'+chEsc(h[0])+'</b>'+(h[1]?'<span>'+chEsc(h[1])+'</span>':'')+'<em>'+grpN[key]+'</em></div>'; prevKey=key; }
+    if(!_old && key!==prevKey){ const h=dayHdr(key); hdr='<div class="ch-gh'+(h[2]===0?' now':(h[2]<0?' past':''))+'"><b>'+chEsc(h[0])+'</b>'+(h[1]?'<span>'+chEsc(h[1])+'</span>':'')+'<em>'+grpN[key]+'</em></div>'; prevKey=key; }
     const delChip = dels.has(c.id)?'<span class="ch-chip ch-emp">'+(kk==='cancelled'?'ملغي قديم':(chDelivered(c)?'تم التسليم':'موعده فات'))+'</span>':'';
     const pv=String(c.preview||'').replace(/\s+/g,' ').trim();
     const ours=/^أنتِ:/.test(pv);
@@ -8651,7 +8734,7 @@ async function chRefresh(opts){
   if(CH.busy) return;
   CH.busy=true; CH.syncing=true;
   const btn=document.getElementById('ch-refresh');
-  if(btn){ btn.disabled=true; btn.textContent='جاري التحديث...'; }
+  if(btn){ btn.disabled=true; btn.classList.add('rf-busy'); }
   chUpdateSub();
   try{
     const r = await chFastSync(!opts.auto);
@@ -9455,6 +9538,12 @@ chKeepPriceWrap('onPkgTypeChange');
 async function panelMore(id){
   const v=await sgAsk({title:'المزيد', body:'', buttons:[{l:'🧊 تجميد (نقل للمسودات)',v:'freeze',k:'blue'},{l:'🗑️ حذف الأوردر',v:'del',k:'red'},{l:'رجوع',v:null,k:'ghost'}]});
   if(v==='freeze') confirmFreezeToDraft(id); else if(v==='del') confirmDelete(id);
+}
+function sgCopyTxt(t,btn){
+  t=String(t||'').trim(); if(!t) return;
+  const done=()=>{ try{ toast('✅ اننسخ: '+t); }catch(e){} if(btn){ const o=btn.textContent; btn.textContent='✓ اننسخ'; setTimeout(()=>{ btn.textContent=o; },1200); } };
+  const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,t.length); const ok=document.execCommand('copy'); ta.remove(); if(ok) done(); else toast('❌ تعذّر النسخ'); }catch(e){ toast('❌ تعذّر النسخ'); } };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done,fb); } else fb(); }catch(e){ fb(); }
 }
 function panelCopyTop(btn){
   const t=String((document.getElementById('pq-h')||{}).textContent||'').trim(); if(!t) return;
