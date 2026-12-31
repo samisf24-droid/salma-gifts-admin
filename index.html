@@ -2040,7 +2040,7 @@ body.ch-in-detail #sticky-hdr-wrap{position:static!important}
       <div class="r"><input id="au-q" class="in" style="flex:1" oninput="AUV.q=this.value;auDeb()" placeholder="🔎 رقم أوردر، اسم، موظف..."><div style="width:132px;flex:none"><select id="au-user" class="in" onchange="AUV.user=this.value;aufSync();auLoad(true)" style="width:100%"><option value="">كل الموظفين</option></select></div></div>
       <div class="chs"><button class="ch" data-r="1" onclick="aufRange(1)">اليوم</button><button class="ch" data-r="7" onclick="aufRange(7)">7 أيام</button><button class="ch" data-r="30" onclick="aufRange(30)">30 يوم</button><button class="ch" data-r="0" onclick="aufRange(0)">كل السجل</button><button class="ch" data-r="custom" id="auf-tg" onclick="aufTg()">📅 فترة محددة</button></div>
       <div class="panel" id="auf-panel" hidden><div class="g2"><div><div class="lb">من</div><input type="date" id="au-d1" class="in" onchange="aufSync();auLoad(true)"></div><div><div class="lb">إلى</div><input type="date" id="au-d2" class="in" onchange="aufSync();auLoad(true)"></div></div></div>
-      <div class="chs" style="margin-top:2px"><button class="ch on" data-g="1" onclick="aufGrp(this,'')">كل الحركات</button><button class="ch" data-g="1" onclick="aufGrp(this,'إضافة أوردر|تعديل أوردر|إلغاء أوردر|حذف أوردر|تجميد أوردر (نقل للمسودات)|استرجاع أوردر|تعديل جماعي')">📦 أوردرات</button><button class="ch" data-g="1" onclick="aufGrp(this,'طباعة طلبات|طباعة تعليقات')">🖨️ طباعة</button><button class="ch" data-g="1" onclick="aufGrp(this,'دفعة لموظف|خصم عمولة|استعادة عمولة|خصم من موظف|مشتريات مخزون')">💵 مالية</button><button class="ch" data-g="1" onclick="aufGrp(this,'إضافة موظف|تعديل موظف|إيقاف موظف|تفعيل موظف|حذف موظف')">👥 موظفين</button><button class="ch" data-g="1" onclick="aufGrp(this,'حفظ مسودة|حذف مسودة|حذف كل المسودات')">📝 مسودات</button><button class="ch" data-g="1" onclick="aufGrp(this,'صور أوردر|جدول الاستلام')">🔧 أخرى</button></div>
+      <div class="chs" style="margin-top:2px"><button class="ch on" data-g="1" onclick="aufGrp(this,'')">كل الحركات</button><button class="ch" data-g="1" onclick="aufGrp(this,'إضافة أوردر|تعديل أوردر|إلغاء أوردر|حذف أوردر|تجميد أوردر (نقل للمسودات)|استرجاع أوردر|تعديل جماعي')">📦 أوردرات</button><button class="ch" data-g="1" onclick="aufGrp(this,'طباعة طلبات|طباعة تعليقات')">🖨️ طباعة</button><button class="ch" data-g="1" onclick="aufGrp(this,'دفعة لموظف|خصم عمولة|استعادة عمولة|خصم من موظف|إضافة لموظف|مشتريات مخزون')">💵 مالية</button><button class="ch" data-g="1" onclick="aufGrp(this,'إضافة موظف|تعديل موظف|إيقاف موظف|تفعيل موظف|حذف موظف')">👥 موظفين</button><button class="ch" data-g="1" onclick="aufGrp(this,'حفظ مسودة|حذف مسودة|حذف كل المسودات')">📝 مسودات</button><button class="ch" data-g="1" onclick="aufGrp(this,'صور أوردر|جدول الاستلام')">🔧 أخرى</button></div>
       <div class="sm" id="auf-sum"></div>
     </div>
     <div id="au-list"></div>
@@ -2917,7 +2917,7 @@ function auPopShell(e,body){
   ov.innerHTML='<div style="background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden"><div style="padding:13px 16px;border-bottom:1px solid #E5D9C7;display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><span style="display:inline-block;background:'+col+';color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:800">'+chEsc(e.act)+'</span><div style="margin-top:6px;font-size:14px;font-weight:800;overflow-wrap:anywhere">'+chEsc(e.summary)+'</div><div style="margin-top:4px;font-size:14px;color:#6B5744">👤 '+chEsc(e.name||e.user)+' • 🕐 '+chEsc(auWhen(e.time))+'</div></div><button onclick="document.getElementById(\'au-pop\').remove()" style="background:none;border:1px solid #D9C9A8;border-radius:12px;padding:5px 11px;font-family:inherit;font-weight:800;cursor:pointer;flex-shrink:0">✕</button></div><div style="overflow:auto;overflow-x:hidden;padding:4px 16px 22px">'+body+'</div></div>';
   document.body.appendChild(ov);
 }
-const AU_COL={'حذف أوردر':'#B00020','تجميد أوردر (نقل للمسودات)':'#1565C0','إلغاء أوردر':'#B26A00','إضافة أوردر':'#2E7D32','خصم عمولة':'#B00020','استعادة عمولة':'#2E7D32','خصم من موظف':'#B00020','حذف مسودة':'#6D4C41','طباعة طلبات':'#455A64','تعديل جماعي':'#B26A00','استرجاع أوردر':'#2E7D32','دفعة لموظف':'#2E7D32','حذف موظف':'#B00020','حذف كل المسودات':'#B00020','طباعة تعليقات':'#6A1B9A'};
+const AU_COL={'حذف أوردر':'#B00020','تجميد أوردر (نقل للمسودات)':'#1565C0','إلغاء أوردر':'#B26A00','إضافة أوردر':'#2E7D32','خصم عمولة':'#B00020','استعادة عمولة':'#2E7D32','خصم من موظف':'#B00020','إضافة لموظف':'#2E7D32','حذف مسودة':'#6D4C41','طباعة طلبات':'#455A64','تعديل جماعي':'#B26A00','استرجاع أوردر':'#2E7D32','دفعة لموظف':'#2E7D32','حذف موظف':'#B00020','حذف كل المسودات':'#B00020','طباعة تعليقات':'#6A1B9A'};
 function auRender(){
   const box=document.getElementById('au-list'); if(!box) return;
   const q=(AUV.q||'').trim().toLowerCase();
@@ -6928,7 +6928,7 @@ function renderEmployees(list){
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
         <button class="btn btn-sm btn-gold" style="width:auto" onclick="recordPaymentPrompt('${uArg}','${nArg}',${emp.balance})">💵 تسجيل دفعة</button>
-        ${emp.role==='prep'?'':`<button class="btn btn-sm btn-ghost" style="width:auto;color:#C0392B;border-color:#E3B5AE" onclick="deductPrompt('${uArg}','${nArg}',${emp.balance})">➖ خصم</button>`}
+        ${emp.role==='prep'?'':`<button class="btn btn-sm btn-ghost" style="width:auto;color:#C0392B;border-color:#E3B5AE" onclick="deductPrompt('${uArg}','${nArg}',${emp.balance})">⚖️ إضافة / خصم</button>`}
         <button class="btn btn-sm btn-ghost" style="width:auto" onclick="showCommissionHistory('${uArg}','${nArg}')">📋 كشف الحساب</button>
         ${emp.cliq ? `<span class="emp-cliq"><span class="emp-cliq-l">كليك</span><b dir="ltr">${esc(emp.cliq)}</b><button type="button" class="emp-cliq-cp" aria-label="نسخ حساب كليك" onclick="sgCopyTxt(this.parentNode.querySelector('b').textContent,this)">⧉ نسخ</button></span>` : `<button type="button" class="btn btn-sm btn-ghost emp-cliq-add" style="width:auto" onclick="openEmployeeFullEdit('${uArg}')">➕ كليك</button>`}
       </div>
@@ -7024,8 +7024,8 @@ async function showCommissionHistory(username, displayName){
     const res = await apiPost({action:'getCommissionHistory', username: currentUser.username, token: currentUser.token, targetUsername: username});
     if(!res || res.error) throw new Error((res&&res.error)||'خطأ');
     const entries = (res.entries||[]).slice().reverse(); // الأحدث فوق
-    const typeLbl = {order:'✅ أوردر جديد', reversal:'↩️ عكس (حذف/تجميد/إلغاء)', payment:'💵 دفعة مدفوعة', deduction:'➖ خصم'};
-    const typeColor = {order:'#3B6D11', reversal:'#C0392B', payment:'#1E40AF', deduction:'#C0392B'};
+    const typeLbl = {order:'✅ أوردر جديد', reversal:'↩️ عكس (حذف/تجميد/إلغاء)', payment:'💵 دفعة مدفوعة', deduction:'➖ خصم', addition:'➕ إضافة'};
+    const typeColor = {order:'#3B6D11', reversal:'#C0392B', payment:'#1E40AF', deduction:'#C0392B', addition:'#2E7D32'};
     const rows = entries.length ? entries.map(e=>{
       const amt = parseFloat(e.Amount)||0;
       const sign = amt>=0?'+':'';
@@ -7086,31 +7086,50 @@ async function addEmployeeSubmit(){
   btn.disabled = false; btn.textContent = '💾 إضافة الموظف';
 }
 
-// ── خصم من رصيد موظفة: مبلغ + سبب إلزامي ──
-function deductPrompt(username, displayName, currentBalance, preAmount){
+// ── إضافة أو خصم على رصيد موظفة: نوع الحركة + مبلغ + ملاحظة إلزامية ──
+function deductPrompt(username, displayName, currentBalance, preAmount, kind){
   let ov=document.getElementById('ded-ov'); if(ov) ov.remove();
   ov=document.createElement('div'); ov.id='ded-ov';
   ov.style.cssText='position:fixed;inset:0;z-index:2100;background:rgba(26,20,16,.55);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,sans-serif';
+  const seg='flex:1;min-height:44px;border-radius:12px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;border:1.5px solid #D9C9A8;background:#fff;color:#5A3F1E';
   ov.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.3)">'+
-    '<div style="font-weight:900;font-size:16px;color:#1A1410;margin-bottom:4px">➖ خصم من '+chEsc(displayName)+'</div>'+
+    '<div style="font-weight:900;font-size:16px;color:#1A1410;margin-bottom:4px">⚖️ إضافة / خصم — '+chEsc(displayName)+'</div>'+
     '<div style="font-size:14px;color:#6B5744;margin-bottom:12px">الرصيد الحالي: '+Number(currentBalance).toFixed(2)+' د.أ</div>'+
-    '<label style="font-size:14px;font-weight:800;color:#5A3F1E">قيمة الخصم (د.أ)</label>'+
+    '<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" id="ded-k-add" style="'+seg+'">➕ إضافة</button><button type="button" id="ded-k-sub" style="'+seg+'">➖ خصم</button></div>'+
+    '<label style="font-size:14px;font-weight:800;color:#5A3F1E">المبلغ (د.أ)</label>'+
     '<input id="ded-amt" type="number" inputmode="decimal" step="0.25" value="'+(preAmount?Number(preAmount):'')+'" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D9C9A8;border-radius:12px;font-family:inherit;font-size:16px;margin:4px 0 10px">'+
-    '<label style="font-size:14px;font-weight:800;color:#5A3F1E">السبب (إلزامي)</label>'+
-    '<textarea id="ded-why" rows="3" placeholder="مثلاً: خطأ بتسجيل أوردر SG-2200" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D9C9A8;border-radius:12px;font-family:inherit;font-size:14px;margin-top:4px"></textarea>'+
+    '<label style="font-size:14px;font-weight:800;color:#5A3F1E">الملاحظة (إلزامية)</label>'+
+    '<textarea id="ded-why" rows="3" placeholder="مثلاً: مكافأة / خطأ بتسجيل أوردر SG-2200" style="width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #D9C9A8;border-radius:12px;font-family:inherit;font-size:14px;margin-top:4px"></textarea>'+
     '<div id="ded-err" style="color:#C0392B;font-size:14px;min-height:18px;margin-top:4px"></div>'+
-    '<div style="display:flex;gap:8px;margin-top:6px"><button id="ded-ok" style="flex:1;background:#C0392B;color:#fff;border:none;border-radius:12px;padding:11px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer">تأكيد الخصم</button><button onclick="document.getElementById(\'ded-ov\').remove()" style="flex:1;background:#F0E8DA;color:#5A3F1E;border:none;border-radius:12px;padding:11px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer">إلغاء</button></div></div>';
+    '<div id="ded-prev" style="font-size:13px;color:#6B5744;min-height:18px;margin-bottom:4px"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:6px"><button id="ded-ok" style="flex:1;min-height:44px;color:#fff;border:none;border-radius:12px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer"></button><button type="button" id="ded-cx" style="flex:1;min-height:44px;background:#F0E8DA;color:#5A3F1E;border:none;border-radius:12px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer">إلغاء</button></div></div>';
   document.body.appendChild(ov);
-  document.getElementById('ded-ok').onclick=async function(){
-    const amt=Math.abs(parseFloat(document.getElementById('ded-amt').value)), why=document.getElementById('ded-why').value.trim(), er=document.getElementById('ded-err');
-    if(!(amt>0)){ er.textContent='اكتبي قيمة الخصم'; return; }
-    if(!why){ er.textContent='السبب إلزامي'; return; }
-    this.disabled=true; this.textContent='جاري الحفظ...';
+  ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
+  document.getElementById('ded-cx').onclick=function(){ ov.remove(); };
+  let k = kind==='add' ? 'add' : 'sub';
+  const okB=document.getElementById('ded-ok'), kA=document.getElementById('ded-k-add'), kS=document.getElementById('ded-k-sub'), amtI=document.getElementById('ded-amt'), prev=document.getElementById('ded-prev');
+  function paint(){
+    const add = k==='add';
+    kA.style.cssText=seg+(add?';background:#2E7D32;border-color:#2E7D32;color:#fff':'');
+    kS.style.cssText=seg+(!add?';background:#C0392B;border-color:#C0392B;color:#fff':'');
+    okB.style.background = add?'#2E7D32':'#C0392B';
+    okB.textContent = add?'تأكيد الإضافة':'تأكيد الخصم';
+    const v=Math.abs(parseFloat(amtI.value));
+    prev.textContent = v>0 ? 'الرصيد بعد الحركة: '+(Number(currentBalance)+(add?v:-v)).toFixed(2)+' د.أ' : '';
+  }
+  kA.onclick=function(){ k='add'; paint(); }; kS.onclick=function(){ k='sub'; paint(); }; amtI.oninput=paint; paint();
+  okB.onclick=async function(){
+    const add = k==='add';
+    const amt=Math.abs(parseFloat(amtI.value)), why=document.getElementById('ded-why').value.trim(), er=document.getElementById('ded-err');
+    er.textContent='';
+    if(!(amt>0)){ er.textContent='اكتبي المبلغ'; return; }
+    if(!why){ er.textContent='الملاحظة إلزامية'; return; }
+    const lbl=okB.textContent; this.disabled=true; this.textContent='جاري الحفظ...';
     try{
-      const res=await apiPost({action:'commissionDeduct',target:username,amount:amt,reason:why});
+      const res=await apiPost({action:'commissionDeduct',target:username,amount:amt,reason:why,kind:add?'add':'deduct'});
       if(!res||res.error) throw new Error((res&&res.error)||'خطأ');
-      ov.remove(); toast('✅ تم الخصم — الرصيد الجديد: '+Number(res.newBalance).toFixed(2)+' د.أ'); loadEmployees();
-    }catch(e){ er.textContent='❌ '+e.message; this.disabled=false; this.textContent='تأكيد الخصم'; }
+      ov.remove(); toast('✅ '+(add?'تمت الإضافة':'تم الخصم')+' — الرصيد الجديد: '+Number(res.newBalance).toFixed(2)+' د.أ'); loadEmployees();
+    }catch(e){ er.textContent='❌ '+e.message; this.disabled=false; this.textContent=lbl; }
   };
   setTimeout(()=>{ try{ document.getElementById(preAmount?'ded-why':'ded-amt').focus(); }catch(e){} },50);
 }
